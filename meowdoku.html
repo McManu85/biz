@@ -6,30 +6,30 @@
 <title>Meowdoku</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
 <style>
-/* Layout: una columna centrada; cabecera compacta, tablero cuadrado protagonista, controles debajo */
+/* Layout: una columna centrada; cabecera compacta, tablero cuadrado protagonista, controles y clasificación debajo */
 :root{
   --bg:#eef1f6; --surface:#ffffff; --ink:#1f2433; --muted:#646b80; --line:#2a3044;
-  --accent:#e7962e; --bad:#d64545; --good:#2f9a6a;
+  --accent:#e7962e; --bad:#d64545; --good:#2f9a6a; --gold:#c9972c;
   --r0:#f6c9c9; --r1:#f9dcae; --r2:#f3eab0; --r3:#c8e8c0; --r4:#b9e0ea; --r5:#c5cdf3; --r6:#e0c7f0; --r7:#f3c8e2; --r8:#d9d2c3;
   --cat:#2a2f40; --cat-ear:#f29fae; --mark:#5b6178;
   --f-display:"Fredoka","Baloo 2","Trebuchet MS",system-ui,sans-serif;
   --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
-
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#151824; --surface:#1e2232; --ink:#eef0f7; --muted:#9aa1b8; --line:#0b0d14;
-  --accent:#f0a648; --bad:#ff6b6b; --good:#4cc790;
+  --accent:#f0a648; --bad:#ff6b6b; --good:#4cc790; --gold:#e8b94a;
   --r0:#7a4a52; --r1:#7d5d3a; --r2:#77703a; --r3:#4b6c48; --r4:#3e6772; --r5:#4a5384; --r6:#674a7e; --r7:#7c4766; --r8:#5f5a4e;
   --cat:#f4f1e8; --cat-ear:#f29fae; --mark:#c3c8da; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#151824; --surface:#1e2232; --ink:#eef0f7; --muted:#9aa1b8; --line:#0b0d14;
-  --accent:#f0a648; --bad:#ff6b6b; --good:#4cc790;
+  --accent:#f0a648; --bad:#ff6b6b; --good:#4cc790; --gold:#e8b94a;
   --r0:#7a4a52; --r1:#7d5d3a; --r2:#77703a; --r3:#4b6c48; --r4:#3e6772; --r5:#4a5384; --r6:#674a7e; --r7:#7c4766; --r8:#5f5a4e;
   --cat:#f4f1e8; --cat-ear:#f29fae; --mark:#c3c8da; color-scheme:dark}
-html,body{height:100%}
+html,body{min-height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;box-sizing:border-box}
-.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-family:var(--f-display);font-weight:700;font-size:2rem;margin:0;letter-spacing:.01em;line-height:1}
 h1 span{color:var(--accent)}
@@ -39,10 +39,17 @@ h1 span{color:var(--accent)}
 .heart path{fill:var(--bad);transition:fill .3s,opacity .3s}
 .heart.lost path{fill:var(--muted);opacity:.35}
 .timer{font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;color:var(--muted)}
+.timer.paused{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;min-width:4.6em}
 .sizes{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-family:var(--f-display);font-weight:600;font-size:.95rem;border:2px solid var(--line);background:var(--surface);color:var(--ink);
-  border-radius:999px;padding:5px 14px;cursor:pointer}
+  border-radius:999px;padding:5px 13px;cursor:pointer;font-variant-numeric:tabular-nums}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.day{border-color:var(--accent)}
+.chip.day[aria-pressed="true"]{background:var(--accent);color:#1f2433;border-color:var(--accent)}
+.chip .ok{color:var(--good);margin-left:3px}
+.chip.day[aria-pressed="true"] .ok{color:#1f2433}
 .chip:focus-visible,.btn:focus-visible,.cell:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .boardbox{position:relative}
 .board{display:grid;width:100%;aspect-ratio:1;max-width:100%;border:3px solid var(--line);border-radius:12px;overflow:hidden;
@@ -55,35 +62,52 @@ h1 span{color:var(--accent)}
 .cell .catsvg{width:74%;height:74%;animation:pop .28s cubic-bezier(.3,1.6,.5,1)}
 .cell.wrong{animation:shake .4s}
 .cell.wrong::after{content:"";position:absolute;inset:0;background:var(--bad);opacity:.35;animation:fade .6s forwards}
-.cell.conflict::before{content:"";position:absolute;inset:3px;border:2px dashed var(--bad);border-radius:6px}
 @keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @keyframes fade{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.cell .catsvg,.cell.wrong,.cell.wrong::after{animation:none}}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);
   border-radius:12px;text-align:center;padding:20px;backdrop-filter:blur(2px)}
-.overlay h2{font-family:var(--f-display);font-size:1.8rem;margin:0 0 6px}
-.overlay p{margin:0 0 14px;color:var(--muted)}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.overlay.cover{background:var(--bg);border:3px solid var(--line)}
+.overlay h2{font-family:var(--f-display);font-size:1.7rem;margin:0 0 6px;text-wrap:balance}
+.overlay p{margin:0 0 14px;color:var(--muted);text-wrap:balance}
+.overlay .big{font-size:1.2rem;padding:12px 30px;border-radius:14px}
+.ovbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#shareTxt{white-space:pre-wrap;text-align:left;font:600 .9rem var(--f-mono);background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:8px;margin:12px auto 0;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;color:var(--ink);max-width:22em}
 .seg{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{font-family:var(--f-display);font-weight:600;border:0;background:var(--surface);color:var(--ink);padding:7px 14px;cursor:pointer;font-size:.95rem;display:flex;align-items:center;gap:6px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#1f2433}
 .btn{font-family:var(--f-display);font-weight:600;font-size:.95rem;border:2px solid var(--line);background:var(--surface);color:var(--ink);
   border-radius:10px;padding:7px 12px;cursor:pointer}
 .btn.primary{background:var(--accent);color:#1f2433}
+.btn.sm{padding:4px 10px;font-size:.88rem}
 .spacer{flex:1}
 label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(--muted);cursor:pointer}
 .rules{font-size:.92rem;color:var(--muted);line-height:1.5;margin:0}
 .rules b{color:var(--ink)}
-.best{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.small{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;margin:0}
+.small.err{color:var(--bad)}
 .idrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.idrow code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:1rem;font-weight:700;letter-spacing:.06em;background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:4px 10px;user-select:all;-webkit-user-select:all}
-.idlabel{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
-.btn.sm{padding:4px 10px;font-size:.88rem}
+.idrow code{font-family:var(--f-mono);font-size:1rem;font-weight:700;letter-spacing:.06em;background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:4px 10px;user-select:all;-webkit-user-select:all}
 #loadf{display:flex;gap:6px;margin-left:auto}
-#idin{width:8.5em;font:600 1rem ui-monospace,"SF Mono",Menlo,Consolas,monospace;text-transform:uppercase;border:2px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface);color:var(--ink)}
-#idmsg{margin:0}
-#idmsg.err{color:var(--bad)}
+#idin{width:8.5em;font:600 1rem var(--f-mono);text-transform:uppercase;border:2px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface);color:var(--ink)}
+.rival{margin:0;font-size:.92rem;font-weight:700;color:var(--ink);background:var(--surface);border:2px dashed var(--accent);border-radius:10px;padding:6px 10px}
+#nick{font:600 1.05rem var(--f-body);text-align:center;width:12em;max-width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink)}
+#nickRow{margin:0 0 12px}
+.lb{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lb h3{font-family:var(--f-display);font-size:1.15rem;margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lb h3 small{font-family:var(--f-body);font-size:.82rem;color:var(--muted);font-weight:600}
+.lb ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lb li{display:grid;grid-template-columns:2em 1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--line) 18%,transparent);font-variant-numeric:tabular-nums}
+.lb li:first-child{border-top:0}
+.lb .pos{font-family:var(--f-display);font-weight:700;color:var(--muted);text-align:center}
+.lb li.p1 .pos{color:var(--gold)}
+.lb .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.lb li.me .who::after{content:" · tú";color:var(--accent);font-weight:700}
+.lb .hs{font-size:.8rem;letter-spacing:-1px}
+.lb .tm{font-family:var(--f-display);font-weight:600;text-align:right;min-width:4.2em}
+.lb .tm small{display:block;font-family:var(--f-body);font-size:.72rem;color:var(--muted);font-weight:600}
+.lb li.dnf .tm{color:var(--muted)}
 </style>
 <style>*{box-sizing:border-box}body{margin:0;font-size:14px}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
@@ -98,19 +122,29 @@ label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(
     </div>
   </header>
 
-  <div class="tools">
-    <div class="sizes" role="group" aria-label="Tamaño">
-      <button class="chip" id="s6" data-n="6">6×6</button>
-      <button class="chip" id="s7" data-n="7">7×7</button>
-      <button class="chip" id="s8" data-n="8">8×8</button>
-      <button class="chip" id="s9" data-n="9">9×9</button>
+  <div class="row">
+    <span class="lbl">Del día</span>
+    <div class="sizes" role="group" aria-label="Meowdoku del día">
+      <button class="chip day" data-d="6">6×6</button>
+      <button class="chip day" data-d="7">7×7</button>
+      <button class="chip day" data-d="8">8×8</button>
+      <button class="chip day" data-d="9">9×9</button>
+    </div>
+  </div>
+  <div class="row">
+    <span class="lbl">Libre</span>
+    <div class="sizes" role="group" aria-label="Tablero libre">
+      <button class="chip free" data-n="6">6×6</button>
+      <button class="chip free" data-n="7">7×7</button>
+      <button class="chip free" data-n="8">8×8</button>
+      <button class="chip free" data-n="9">9×9</button>
     </div>
     <span class="spacer"></span>
-    <span class="best" id="best"></span><span class="best">v4</span>
+    <span class="small" id="best"></span><span class="small">v7</span>
   </div>
 
   <div class="idrow">
-    <span class="idlabel">Partida</span>
+    <span class="lbl">Partida</span>
     <code id="gid"></code>
     <button class="btn sm" id="copy" type="button">Copiar</button>
     <form id="loadf" autocomplete="off">
@@ -118,20 +152,33 @@ label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(
       <button class="btn sm" type="submit">Cargar</button>
     </form>
   </div>
-  <p class="best" id="idmsg" hidden></p>
+  <p class="small" id="idmsg" hidden></p>
+  <p class="rival" id="rival" hidden></p>
 
   <div class="boardbox">
     <div class="board" id="board" role="grid" aria-label="Tablero"></div>
+    <div class="overlay cover" id="startOv">
+      <div>
+        <h2 id="stTitle">Meowdoku</h2>
+        <p id="stText">El tiempo empieza al pulsar.</p>
+        <p id="nickRow" hidden><input id="nick" maxlength="20" placeholder="Tu apodo" aria-label="Tu apodo para la clasificación" autocomplete="nickname"></p>
+        <button class="btn primary big" id="startBtn" type="button">Empezar</button>
+      </div>
+    </div>
     <div class="overlay" id="overlay" hidden>
       <div>
         <h2 id="ovTitle"></h2>
         <p id="ovText"></p>
-        <button class="btn primary" id="ovBtn">Nuevo tablero</button>
+        <div class="ovbtns">
+          <button class="btn primary" id="shareBtn" type="button" hidden>Compartir resultado</button>
+          <button class="btn" id="ovBtn" type="button">Nuevo tablero</button>
+        </div>
+        <p id="shareTxt" hidden></p>
       </div>
     </div>
   </div>
 
-  <div class="tools">
+  <div class="row">
     <div class="seg" role="group" aria-label="Modo">
       <button id="modeCat" aria-pressed="true">🐾 Gato</button>
       <button id="modeMark" aria-pressed="false">✕ Marca</button>
@@ -143,7 +190,13 @@ label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(
     <button class="btn primary" id="newg">Nuevo</button>
   </div>
 
-  <p class="rules"><b>Reglas:</b> un gato por fila, por columna y por habitación de color. Los gatos nunca se tocan, tampoco en diagonal. Cada gato mal colocado cuesta una vida; con tres fallos, la partida termina. Usa el modo Marca (o arrastra) para tachar casillas descartadas.</p>
+  <section class="lb" id="lb" hidden aria-live="polite">
+    <h3><span id="lbTitle">Clasificación del día</span> <small id="lbSub"></small></h3>
+    <ol id="lbList"></ol>
+    <p class="small" id="lbNote"></p>
+  </section>
+
+  <p class="rules"><b>Reglas:</b> un gato por fila, por columna y por habitación de color. Los gatos nunca se tocan, tampoco en diagonal. Cada gato mal colocado cuesta una vida; con tres fallos, la partida termina. El tiempo corre solo con la pantalla activa. En la clasificación del día cuenta el primer intento y cada vida perdida suma 30 s.</p>
 </div>
 
 <script>
@@ -153,19 +206,32 @@ const boardEl=$('board');
 const CAT=`<svg class="catsvg" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 40 L22 10 L42 28 Q50 26 58 28 L78 10 L82 40 Q90 56 82 72 Q70 90 50 90 Q30 90 18 72 Q10 56 18 40Z" fill="var(--cat)"/><path d="M25 32 L27 18 L37 28Z M75 32 L73 18 L63 28Z" fill="var(--cat-ear)"/><circle cx="38" cy="54" r="5" fill="var(--bg)"/><circle cx="62" cy="54" r="5" fill="var(--bg)"/><path d="M46 66 L54 66 L50 71Z" fill="var(--cat-ear)"/><path d="M50 71 Q45 77 40 74 M50 71 Q55 77 60 74" stroke="var(--bg)" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
 const XS=`<svg class="x" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg>`;
 const HEART=`<svg class="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
+const PENALTY=30000;
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
-let S; // state
-let timerId=null;
+let S;
 
+/* ---------- azar con semilla ---------- */
 const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 let rand=Math.random;
 function seedFrom(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function newCode(){let s='';for(let i=0;i<6;i++)s+=ALPH[Math.floor(Math.random()*ALPH.length)];return s}
-function parseId(v){const m=String(v||'').trim().toUpperCase().replace(/^#/,'').match(/^([6-9])-?([A-Z0-9]{4,10})$/);return m?{n:+m[1],code:m[2]}:null}
 function rnd(n){return Math.floor(rand()*n)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
+/* ---------- fechas (hora de Madrid) ---------- */
+function today(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
+function dayCode(d){return 'D'+d.replace(/-/g,'')}
+function codeDay(code){const m=/^D(\d{4})(\d{2})(\d{2})$/.exec(code);return m?`${m[1]}-${m[2]}-${m[3]}`:null}
+function niceDay(d){const[y,m,dd]=d.split('-');return `${+dd} ${MESES[+m-1]}`}
+
+/* ---------- IDs ---------- */
+function parseId(v){const m=String(v||'').trim().toUpperCase().replace(/^#/,'').match(/^([6-9])-?([A-Z0-9]{4,10})(?:-(\d{1,5})-([0-3]))?$/);return m?{n:+m[1],code:m[2],rival:m[3]?{t:+m[3]*1000,h:+m[4]}:null}:null}
+const BASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://mcmanu85.github.io/biz/meowdoku.html';
+function hearts(h){return '❤️'.repeat(h)+'🖤'.repeat(3-h)}
+
+/* ---------- generador ---------- */
 function genPerm(n){
   const p=[],used=new Array(n).fill(false);
   function go(r){
@@ -188,7 +254,6 @@ function genRegions(n,sol){
   let left=n*n-n;
   const D=[[1,0],[-1,0],[0,1],[0,-1]];
   while(left>0){
-    // candidate (cell, region) pairs, weighted toward small regions
     const cands=[];
     for(let r=0;r<n;r++)for(let c=0;c<n;c++){
       if(g[r][c]!==-1)continue;
@@ -215,9 +280,7 @@ function findSolutions(n,g,limit=2){
   }
   go(0);return out;
 }
-function countSolutions(n,g,limit=2){return findSolutions(n,g,limit).length}
 function connectedWithout(n,g,reg,r0,c0,seed){
-  // is region reg still connected if (r0,c0) leaves it?
   const seen=new Set([seed[0]*n+seed[1]]),st=[seed];let cnt=1,tot=0;
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(g[r][c]===reg&&!(r===r0&&c===c0))tot++;
   while(st.length){const[r,c]=st.pop();
@@ -230,6 +293,7 @@ function generate(n){
   const D=[[1,0],[-1,0],[0,1],[0,-1]];
   for(let attempt=0;attempt<500;attempt++){
     const sol=genPerm(n),g=genRegions(n,sol);
+    const seedOf=reg=>{const sr=sol.findIndex((cc,rr)=>g[rr][cc]===reg);return[sr,sol[sr]]};
     for(let it=0;it<400;it++){
       const s=findSolutions(n,g,2);
       if(s.length===1)return{sol:s[0],g};
@@ -239,17 +303,14 @@ function generate(n){
       for(const[r,c]of cells){
         const reg=g[r][c];
         const nbr=shuffle(D.map(([dr,dc])=>[r+dr,c+dc]).filter(([rr,cc])=>rr>=0&&rr<n&&cc>=0&&cc<n&&g[rr][cc]!==reg));
-        if(!nbr.length)continue;
-        if(!connectedWithout(n,g,reg,r,c,(()=>{const sr=sol.findIndex((cc,rr)=>g[rr][cc]===reg);return[sr,sol[sr]]})()))continue;
+        if(!nbr.length||!connectedWithout(n,g,reg,r,c,seedOf(reg)))continue;
         const[rr,cc]=nbr[0];g[r][c]=g[rr][cc];moved=true;break;
       }
-      if(!moved){ // mover una casilla frontera cualquiera
+      if(!moved){
         const all=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(sol[r]!==c)all.push([r,c]);
         for(const[r,c]of shuffle(all)){const reg=g[r][c];
           const nb=D.map(([dr,dc])=>[r+dr,c+dc]).filter(([rr,cc])=>rr>=0&&rr<n&&cc>=0&&cc<n&&g[rr][cc]!==reg);
-          if(!nb.length)continue;
-          const sr=sol.findIndex((cc,rr)=>g[rr][cc]===reg);
-          if(!connectedWithout(n,g,reg,r,c,[sr,sol[sr]]))continue;
+          if(!nb.length||!connectedWithout(n,g,reg,r,c,seedOf(reg)))continue;
           const[rr,cc]=nb[rnd(nb.length)];g[r][c]=g[rr][cc];moved=true;break;}
         if(!moved)break;
       }
@@ -258,36 +319,81 @@ function generate(n){
   const sol=genPerm(n);return{sol,g:genRegions(n,sol)};
 }
 
+/* ---------- cronómetro: corre solo tras Empezar y con la pantalla visible ---------- */
+function cur(){return S?S.elapsed+(S.runAt?Date.now()-S.runAt:0):0}
+function pause(){if(S&&S.runAt){S.elapsed+=Date.now()-S.runAt;S.runAt=0}drawTimer()}
+function resume(){if(S&&S.started&&!S.over&&!S.runAt&&!document.hidden)S.runAt=Date.now();drawTimer()}
+function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function drawTimer(){if(!S)return;$('timer').textContent=fmt(cur());$('timer').classList.toggle('paused',!S.runAt&&!S.over)}
+setInterval(drawTimer,500);
+document.addEventListener('visibilitychange',()=>{document.hidden?pause():resume()});
+window.addEventListener('pagehide',pause);
+
+/* ---------- almacenamiento local ---------- */
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function bestKey(){return 'meowdoku-best-'+S.n}
+function getBest(){return +lsGet(bestKey())||0}
+function dailyKey(d,n){return 'meowdoku-daily-'+d+'-'+n}
+function localDaily(d,n){try{return JSON.parse(lsGet(dailyKey(d,n))||'null')}catch(e){return null}}
+
+/* ---------- partida ---------- */
 function newGame(n,code){
+  $('shareBtn').textContent='Compartir resultado';
   code=code||newCode();
   rand=mulberry(seedFrom(n+'-'+code));
   const{sol,g}=generate(n);
   rand=Math.random;
-  S={n,id:n+'-'+code,sol,g,cell:Array.from({length:n},()=>new Array(n).fill(0)),hearts:3,hist:[],start:Date.now(),elapsed:0,over:false};
-  render();startTimer();showId();
+  const day=codeDay(code);
+  S={n,id:n+'-'+code,day,sol,g,cell:Array.from({length:n},()=>new Array(n).fill(0)),hearts:3,hist:[],
+     elapsed:0,runAt:0,started:false,over:false,rival:null,counts:false};
+  render();showId();drawRival();drawStart();drawChips();lbFor='';renderLb();loadLb();
+}
+function playDaily(n){newGame(n,dayCode(today()))}
+function restart(){
+  S.cell=Array.from({length:S.n},()=>new Array(S.n).fill(0));
+  S.hearts=3;S.hist=[];S.elapsed=0;S.runAt=0;S.started=false;S.over=false;
+  render();drawStart();
+}
+function drawStart(){
+  const ov=$('startOv');
+  if(S.started){ov.hidden=true;return}
+  ov.hidden=false;
+  const isToday=S.day&&S.day===today();
+  $('stTitle').textContent=S.day?`Meowdoku del día · ${niceDay(S.day)} · ${S.n}×${S.n}`:`Meowdoku ${S.n}×${S.n}`;
+  let t='El tiempo empieza al pulsar y se para si sales de la pantalla.';
+  if(isToday){
+    const done=localDaily(S.day,S.n)||myDaily();
+    t=done?'Ya jugaste el de hoy: esta partida no cuenta para la clasificación.':'Primer intento: cuenta para la clasificación del día.';
+  }else if(S.day){t='Tablero de un día pasado: no cuenta para la clasificación.'}
+  $('stText').textContent=t;
+  const needNick=backend==='sb'&&isToday&&!(localDaily(S.day,S.n)||myDaily());
+  $('nickRow').hidden=!needNick;if(needNick)$('nick').value=getNick();
+}
+function start(){
+  if(S.started)return;
+  if(!$('nickRow').hidden){const v=$('nick').value.trim().slice(0,20);if(!v){$('nick').focus();flash('Pon un apodo para la clasificación.',true);return}lsSet('meowdoku-nick',v)}
+  S.started=true;
+  S.counts=!!(S.day&&S.day===today()&&!localDaily(S.day,S.n)&&!myDaily());
+  if(S.counts)lsSet(dailyKey(S.day,S.n),JSON.stringify({pending:true}));
+  $('startOv').hidden=true;resume();
 }
 function showId(){
   $('gid').textContent=S.id;
   try{if(location.hash.slice(1)!==S.id)history.replaceState(null,'','#'+S.id)}catch(e){}
 }
 function flash(msg,err){const m=$('idmsg');m.textContent=msg;m.classList.toggle('err',!!err);m.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>m.hidden=true,3500)}
-function loadId(v){const p=parseId(v);if(!p){flash('ID no válido. Formato: tamaño-código, por ejemplo 7-K3F9Q2.',true);return false}newGame(p.n,p.code);flash('Partida '+S.id+' cargada.');return true}
-function restart(){
-  S.cell=Array.from({length:S.n},()=>new Array(S.n).fill(0));
-  S.hearts=3;S.hist=[];S.start=Date.now();S.elapsed=0;S.over=false;render();startTimer();
+function loadId(v){const p=parseId(v);if(!p){flash('ID no válido. Formato: tamaño-código, por ejemplo 7-K3F9Q2.',true);return false}newGame(p.n,p.code);S.rival=p.rival;drawRival();flash('Partida '+S.id+' cargada.');return true}
+function drawRival(){const el=$('rival');if(S.rival){el.textContent=`🏁 Reto: resolverlo en menos de ${fmt(S.rival.t)} (rival: ${hearts(S.rival.h)})`;el.hidden=false}else el.hidden=true}
+function drawChips(){
+  const td=today();
+  document.querySelectorAll('.chip.day').forEach(ch=>{
+    const n=+ch.dataset.d;const done=localDaily(td,n);
+    ch.innerHTML=`${n}×${n}`+(done&&!done.pending?'<span class="ok">✓</span>':'');
+    ch.setAttribute('aria-pressed',S.day===td&&S.n===n);
+  });
+  document.querySelectorAll('.chip.free').forEach(ch=>ch.setAttribute('aria-pressed',!S.day&&+ch.dataset.n===S.n));
 }
-
-function startTimer(){
-  clearInterval(timerId);
-  timerId=setInterval(()=>{if(!S.over){S.elapsed=Date.now()-S.start;drawTimer()}},500);
-  drawTimer();
-}
-function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function drawTimer(){$('timer').textContent=fmt(S.elapsed)}
-
-function bestKey(){return 'meowdoku-best-'+S.n}
-function getBest(){try{return +localStorage.getItem(bestKey())||0}catch(e){return 0}}
-function setBest(v){try{localStorage.setItem(bestKey(),v)}catch(e){}}
 
 function render(){
   const{n,g}=S;
@@ -303,9 +409,8 @@ function render(){
     if(r===n-1||g[r+1][c]!==g[r][c])b.classList.add('bb');
     boardEl.appendChild(b);
   }
-  document.querySelectorAll('.chip').forEach(ch=>ch.setAttribute('aria-pressed',+ch.dataset.n===n));
   $('overlay').hidden=true;
-  drawCells();drawHearts();drawBest();
+  drawCells();drawHearts();drawBest();drawTimer();
 }
 function drawBest(){const b=getBest();$('best').textContent=b?'Récord '+S.n+'×'+S.n+': '+fmt(b):''}
 function drawHearts(){
@@ -322,15 +427,11 @@ function drawCells(){
     el.setAttribute('aria-label',`Fila ${r+1}, columna ${c+1}${v===2?', gato':v===1?', marcada':''}`);
   }
 }
-
-function snapshot(){S.hist.push(JSON.stringify({cell:S.cell,hearts:S.hearts}));if(S.hist.length>200)S.hist.shift()}
-function undo(){
-  if(S.over||!S.hist.length)return;
-  const h=JSON.parse(S.hist.pop());S.cell=h.cell;drawCells();
-}
+function snapshot(){S.hist.push(JSON.stringify({cell:S.cell}));if(S.hist.length>200)S.hist.shift()}
+function undo(){if(S.over||!S.started||!S.hist.length)return;S.cell=JSON.parse(S.hist.pop()).cell;drawCells()}
 
 function placeCat(r,c){
-  if(S.over)return;
+  if(S.over||!S.started)return;
   const v=S.cell[r][c];
   if(v===2)return;
   if(v===1){flash('Casilla tachada: quita la ✕ en modo Marca para poner un gato ahí.');return}
@@ -355,50 +456,158 @@ function autoMark(r,c){
   }
 }
 function setMark(r,c,on){
-  if(S.over)return false;
+  if(S.over||!S.started)return false;
   const v=S.cell[r][c];if(v===2)return false;
   const nv=on?1:0;if(v===nv)return false;
   S.cell[r][c]=nv;return true;
 }
 function checkWin(){
   let k=0;for(const row of S.cell)for(const v of row)if(v===2)k++;
-  if(k===S.n){
-    S.over=true;S.elapsed=Date.now()-S.start;drawTimer();clearInterval(timerId);
-    const b=getBest();const rec=!b||S.elapsed<b;if(rec)setBest(S.elapsed);drawBest();
-    showOverlay('¡Miau! Resuelto',`Partida ${S.id} · ${fmt(S.elapsed)} con ${S.hearts} ${S.hearts===1?'vida':'vidas'}${rec?' · nuevo récord':''}`);
-  }
+  if(k!==S.n)return;
+  pause();S.over=true;drawTimer();
+  const t=S.elapsed;
+  const b=getBest();const rec=!S.day&&(!b||t<b);if(rec)lsSet(bestKey(),t);drawBest();
+  let vs='';if(S.rival){const d=t-S.rival.t;vs=d<0?` · ganas al rival por ${fmt(-d)}`:d>0?` · el rival te gana por ${fmt(d)}`:' · empate con el rival'}
+  let extra='';
+  if(S.counts){recordDaily({t,h:S.hearts,ok:true});if(backend)extra=' · registrado en la clasificación'}
+  showOverlay('¡Miau! Resuelto',`${S.day?'Del día '+niceDay(S.day)+' · ':''}${fmt(t)} · ${hearts(S.hearts)}${rec?' · nuevo récord':''}${vs}${extra}`,true);
 }
 function lose(){
-  S.over=true;clearInterval(timerId);
-  // reveal solution
+  pause();S.over=true;drawTimer();
+  if(S.counts)recordDaily({t:S.elapsed,h:0,ok:false});
   S.sol.forEach((c,r)=>{if(S.cell[r][c]!==2)S.cell[r][c]=2});drawCells();
   setTimeout(()=>showOverlay('Sin vidas','Aquí tienes dónde dormían los gatos.'),900);
 }
-function showOverlay(t,p){$('ovTitle').textContent=t;$('ovText').textContent=p;$('overlay').hidden=false}
+function showOverlay(t,p,win){$('ovTitle').textContent=t;$('ovText').textContent=p;$('shareBtn').hidden=!win;$('shareTxt').hidden=true;$('overlay').hidden=false}
+function shareText(){
+  const sec=Math.floor(S.elapsed/1000);
+  const head=S.day?`🐱 Meowdoku del día ${niceDay(S.day)} · ${S.n}×${S.n}`:`🐱 Meowdoku ${S.n}×${S.n} · ${S.id}`;
+  return `${head}\n⏱ ${fmt(S.elapsed)}  ${hearts(S.hearts)}\n¿Me superas? ${BASE}#${S.id}-${sec}-${S.hearts}`;
+}
+$('shareBtn').onclick=()=>{const t=shareText();
+  const show=msg=>{$('shareTxt').textContent=t;$('shareTxt').hidden=false;try{const r=document.createRange();r.selectNodeContents($('shareTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){};if(msg)flash(msg)};
+  const copy=()=>{try{navigator.clipboard.writeText(t).then(()=>{show();$('shareBtn').textContent='Copiado ✓'},()=>show('Mantén pulsado el texto para copiarlo.'))}catch(e){show('Mantén pulsado el texto para copiarlo.')}};
+  if(navigator.share){navigator.share({text:t}).catch(err=>{if(!err||err.name!=='AbortError')copy()})}else copy()};
 
-// input
+/* ---------- clasificación del día ----------
+   En GitHub Pages: Supabase (cualquiera con el enlace, apodo + id de dispositivo).
+   Dentro de Claude: base de datos del artefacto (usuarios de Claude invitados). */
+const SB_URL='https://xyptuyngzkpwrwhhykbp.supabase.co';
+const SB_KEY='sb_publishable_A2fpNq--Vc8CcNG98r7b6A_PLM1k6Sz';
+const USE_SB=/github\.io$/.test(location.hostname)||/[?&]sb=1/.test(location.search);
+let backend=null,dbState='off',lbEntries=[],lbFor='',myId=null,lbTimer=null,pollT=null;
+let DB=null,USER=null,claudeRows=[];
+function getNick(){return (lsGet('meowdoku-nick')||'').trim()}
+function deviceId(){let id=lsGet('meowdoku-player');if(!id){id=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));lsSet('meowdoku-player',id)}return id}
+function myDaily(){if(!S||!S.day||!myId||lbFor!==S.day+'_'+S.n)return null;return lbEntries.find(e=>e.id===myId)||null}
+function lbKey(){return S&&S.day?S.day+'_'+S.n:''}
+
+async function sbFetch(path,opt={}){
+  const r=await fetch(SB_URL+'/rest/v1/'+path,{...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})}});
+  if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
+  return opt.method==='POST'?null:r.json();
+}
+async function loadLb(){
+  if(!S||!S.day||!backend)return;
+  const key=lbKey(),[d,n]=[S.day,S.n];
+  if(backend==='sb'){
+    try{
+      const rows=await sbFetch(`meowdoku_daily?select=player,nick,ms,hearts,solved&day=eq.${d}&size=eq.${n}&limit=500`);
+      if(lbKey()!==key)return;
+      lbEntries=rows.map(x=>({id:x.player,name:x.nick,t:x.ms,h:x.hearts,ok:x.solved}));lbFor=key;dbState='on';
+    }catch(e){dbState='error'}
+  }else{
+    const k=d+'_'+n;
+    lbEntries=claudeRows.map(x=>({id:x.id,...(x.r&&x.r[k]||{})})).filter(x=>typeof x.t==='number');lbFor=key;
+    if(USER&&lbEntries.length){try{const ps=await USER.profiles(lbEntries.map(e=>e.id));lbEntries.forEach(e=>e.name=ps[e.id]&&ps[e.id].name)}catch(e){}}
+  }
+  renderLb();if(!S.started)drawStart();
+}
+async function recordDaily(res){
+  const d=S.day,n=S.n;
+  lsSet(dailyKey(d,n),JSON.stringify(res));drawChips();
+  if(!backend||!myId)return;
+  try{
+    if(backend==='sb'){
+      await sbFetch('meowdoku_daily',{method:'POST',headers:{Prefer:'return=minimal'},
+        body:JSON.stringify({day:d,size:n,player:myId,nick:getNick()||'Anónimo',ms:Math.max(1000,Math.min(3600000,Math.round(res.t))),hearts:res.h,solved:res.ok})});
+    }else{
+      const ref=DB.doc('daily/'+myId);const snap=await ref.get();
+      const r=(snap.exists&&snap.data()&&snap.data().r)||{};const k=d+'_'+n;
+      if(r[k])return;
+      const cutoff=new Date(Date.now()-45*864e5).toISOString().slice(0,10);
+      for(const key of Object.keys(r))if(key.slice(0,10)<cutoff)delete r[key];
+      r[k]={t:Math.round(res.t),h:res.h,ok:res.ok,at:new Date().toISOString()};
+      await ref.set({r});return;
+    }
+  }catch(e){if(e&&e.status!==409)flash('No se pudo guardar en la clasificación. Tu resultado queda en este móvil.',true)}
+  loadLb();
+}
+function renderLb(){
+  const box=$('lb');
+  if(!S||!S.day||dbState==='off'){box.hidden=true;return}
+  box.hidden=false;
+  $('lbTitle').textContent='Clasificación del día';
+  $('lbSub').textContent=`${niceDay(S.day)} · ${S.n}×${S.n}`;
+  const list=$('lbList');list.innerHTML='';
+  if(dbState==='loading'||lbFor!==lbKey()){$('lbNote').textContent='Cargando clasificación…';return}
+  if(dbState==='error'){$('lbNote').textContent='No se pudo cargar la clasificación. Revisa la conexión.';return}
+  const ent=lbEntries.slice().sort((a,b)=>(b.ok-a.ok)||((a.t+(3-a.h)*PENALTY)-(b.t+(3-b.h)*PENALTY)));
+  let pos=0;
+  for(const e of ent){
+    const li=document.createElement('li');
+    if(e.ok){pos++;if(pos===1)li.classList.add('p1')}else li.classList.add('dnf');
+    if(e.id===myId)li.classList.add('me');
+    const P=document.createElement('span');P.className='pos';P.textContent=e.ok?pos:'–';
+    const W=document.createElement('span');W.className='who';W.textContent=e.name||'Jugador';
+    const H=document.createElement('span');H.className='hs';H.textContent=e.ok?hearts(e.h):'';
+    const T=document.createElement('span');T.className='tm';
+    if(e.ok){const pen=(3-e.h)*PENALTY;T.textContent=fmt(e.t+pen);if(pen){const sm=document.createElement('small');sm.textContent=`${fmt(e.t)} + ${pen/1000} s`;T.appendChild(sm)}}
+    else T.textContent='sin vidas';
+    li.append(P,W,H,T);list.appendChild(li);
+  }
+  const mine=ent.find(e=>e.id===myId);
+  $('lbNote').textContent=ent.length?(mine?'Se actualiza sola cada 30 s.':'Juega el del día para entrar en la tabla. Cuenta el primer intento.'):'Nadie lo ha resuelto todavía. Pulsa Empezar y estrena la tabla.';
+}
+function poll(){clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&backend==='sb'&&S&&S.day)loadLb()},30000)}
+async function initDb(){
+  if(USE_SB){backend='sb';myId=deviceId();dbState='loading';renderLb();await loadLb();poll();return}
+  if(!window.claude||!window.claude.use)return;
+  dbState='loading';renderLb();
+  lbTimer=setTimeout(()=>{if(dbState==='loading'){dbState='off';renderLb()}},10000);
+  let db=null;
+  try{[db,USER]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
+  if(!db){clearTimeout(lbTimer);dbState='off';renderLb();return}
+  DB=db;backend='claude';
+  try{myId=USER?await USER.id():null}catch(e){}
+  DB.collection('daily').onSnapshot(snap=>{
+    clearTimeout(lbTimer);dbState='on';
+    claudeRows=snap.docs.map(d=>({id:d.id,r:(d.data()||{}).r||{}}));
+    loadLb();
+  },()=>{clearTimeout(lbTimer);dbState='error';renderLb()});
+}
+
+/* ---------- entrada ---------- */
 let mode='cat',drag=null;
 function setMode(m){mode=m;$('modeCat').setAttribute('aria-pressed',m==='cat');$('modeMark').setAttribute('aria-pressed',m==='mark')}
 $('modeCat').onclick=()=>setMode('cat');$('modeMark').onclick=()=>setMode('mark');
-
 function cellFromPoint(x,y){const el=document.elementFromPoint(x,y);const c=el&&el.closest&&el.closest('.cell');return c&&boardEl.contains(c)?c:null}
 boardEl.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('.cell');if(!el||S.over)return;
+  const el=e.target.closest('.cell');if(!el||S.over||!S.started)return;
   e.preventDefault();
   const r=+el.dataset.r,c=+el.dataset.c;
-  if(mode==='cat'&&e.pointerType==='mouse'&&e.button===2){/* handled by contextmenu */}
   if(mode==='mark'||e.button===2){
     const on=S.cell[r][c]===0;snapshot();
-    drag={on,moved:false,last:el.id};setMark(r,c,on);drawCells();
+    drag={on,last:el.id};setMark(r,c,on);drawCells();
   }else{
-    drag={cat:true,start:el.id,startCell:[r,c],moved:false,last:el.id,on:S.cell[r][c]===0,snap:false};
+    drag={cat:true,startCell:[r,c],moved:false,last:el.id,on:S.cell[r][c]===0,snap:false};
   }
 });
 boardEl.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('pointermove',e=>{
   if(!drag)return;
   const el=cellFromPoint(e.clientX,e.clientY);if(!el||el.id===drag.last)return;
-  if(drag.cat){ // dragging in cat mode turns into marking
+  if(drag.cat){
     if(!drag.snap){snapshot();drag.snap=true;const[r0,c0]=drag.startCell;setMark(r0,c0,drag.on)}
     drag.moved=true;
   }
@@ -406,7 +615,7 @@ window.addEventListener('pointermove',e=>{
 });
 window.addEventListener('pointerup',()=>{
   if(drag&&drag.cat&&!drag.moved){const[r,c]=drag.startCell;placeCat(r,c)}
-  else if(drag&&drag.cat&&drag.moved){drawCells()}
+  else if(drag)drawCells();
   drag=null;
 });
 boardEl.addEventListener('keydown',e=>{
@@ -418,21 +627,27 @@ boardEl.addEventListener('keydown',e=>{
   if(mv){e.preventDefault();const rr=r+mv[0],cc=c+mv[1];if(rr>=0&&rr<S.n&&cc>=0&&cc<S.n)cellEl(rr,cc).focus()}
 });
 
-document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>newGame(+ch.dataset.n));
+document.querySelectorAll('.chip.free').forEach(ch=>ch.onclick=()=>newGame(+ch.dataset.n));
+document.querySelectorAll('.chip.day').forEach(ch=>ch.onclick=()=>playDaily(+ch.dataset.d));
+$('startBtn').onclick=start;
 $('undo').onclick=undo;$('restart').onclick=restart;
 $('newg').onclick=()=>newGame(S.n);
+$('ovBtn').onclick=()=>newGame(S.n);
 $('loadf').addEventListener('submit',e=>{e.preventDefault();if(loadId($('idin').value)){$('idin').value='';$('idin').blur()}});
 $('copy').onclick=()=>{const t=S.id;const ok=()=>flash('ID copiado: '+t+'. Pásaselo a quien quieras.');
   try{navigator.clipboard.writeText(t).then(ok,()=>{selId();flash('Mantén pulsado el ID para copiarlo.')})}catch(e){selId();flash('Mantén pulsado el ID para copiarlo.')}};
 function selId(){try{const r=document.createRange();r.selectNodeContents($('gid'));const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}}
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.id)loadId(h)});$('ovBtn').onclick=()=>newGame(S.n);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.id)loadId(h)});
 
 function boot(d){
-  if(d&&d.S&&d.S.id){S=d.S;S.start=Date.now()-S.elapsed;render();showId();if(!S.over)startTimer();return}
-  const p=parseId(location.hash);
-  if(p)newGame(p.n,p.code);else newGame(7);
+  if(d&&d.S&&d.S.id&&'started' in d.S){S=d.S;if(S.runAt)S.runAt=document.hidden?0:Date.now();render();showId();drawRival();drawStart();drawChips();}
+  else{
+    const p=parseId(location.hash);
+    if(p){newGame(p.n,p.code);S.rival=p.rival;drawRival()}else playDaily(7);
+  }
+  initDb();
 }
-window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.snapshot?.(()=>({S:{...JSON.parse(JSON.stringify(S)),elapsed:cur(),runAt:S.runAt?1:0}}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 })();
 </script>
