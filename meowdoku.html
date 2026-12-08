@@ -94,6 +94,57 @@ label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(
 .rival{margin:0;font-size:.92rem;font-weight:700;color:var(--ink);background:var(--surface);border:2px dashed var(--accent);border-radius:10px;padding:6px 10px}
 #nick{font:600 1.05rem var(--f-body);text-align:center;width:12em;max-width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink)}
 #nickRow{margin:0 0 12px}
+header .rankbtn{padding:6px 12px}
+.champ{display:flex;align-items:center;gap:12px;text-align:left;width:100%;cursor:pointer;font:inherit;color:var(--ink);
+  background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 22%,var(--surface)),var(--surface) 70%);border:2px solid var(--gold);border-radius:12px;padding:8px 12px}
+.champ .cup{font-size:1.7rem;line-height:1}
+.champ .ctext{display:flex;flex-direction:column;min-width:0}
+.champ .clbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.champ b{font-family:var(--f-display);font-size:1.2rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.champ small{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.playbar{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:1.1rem;margin-bottom:-4px}
+.playbar .mode{flex:1;text-align:center;font-size:.85rem;color:var(--muted);font-weight:600}
+.playbar .timer{color:var(--ink);font-size:1.25rem}
+body.noscroll{overflow:hidden}
+.panel{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.pwrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.phead h2{font-family:var(--f-display);font-size:1.6rem;margin:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-family:var(--f-display);font-weight:600;font-size:.92rem;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#1f2433}
+#pBody{display:flex;flex-direction:column;gap:12px}
+.empty{margin:0;padding:18px;text-align:center;color:var(--muted);background:var(--surface);border:2px dashed color-mix(in srgb,var(--line) 30%,transparent);border-radius:12px}
+ol.wk{list-style:none;margin:0;padding:0;background:var(--surface);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+ol.wk li{display:grid;grid-template-columns:2.2em 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid color-mix(in srgb,var(--line) 18%,transparent)}
+ol.wk li:first-child{border-top:0}
+ol.wk li.p1{background:color-mix(in srgb,var(--gold) 16%,var(--surface))}
+ol.wk li.p1 .pos{color:var(--gold)}
+ol.wk li.me .who2 b::after{content:" · tú";color:var(--accent)}
+ol.wk .pos{font-family:var(--f-display);font-weight:700;color:var(--muted);text-align:center;font-size:1.1rem}
+.who2{display:flex;flex-direction:column;min-width:0}
+.who2 b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who2 small{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+ol.wk .pts{font-family:var(--f-display);font-weight:700;font-size:1.4rem;font-variant-numeric:tabular-nums}
+ol.wk .pts::after{content:" pts";font-size:.75rem;color:var(--muted);font-weight:600}
+.gwrap{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.gwrap h4{margin:0 0 8px;font-family:var(--f-display);font-size:1rem}
+.bgrid{display:grid;grid-template-columns:3.6em repeat(4,minmax(0,1fr));gap:4px;min-width:300px}
+.bgrid .gh{font-size:.75rem;color:var(--muted);font-weight:700;text-align:center}
+.bgrid .gd{font-size:.8rem;color:var(--muted);font-weight:700;align-self:center}
+.bgrid .gc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:4px 2px;border-radius:8px;background:color-mix(in srgb,var(--line) 6%,transparent);color:var(--muted);font-variant-numeric:tabular-nums}
+.bgrid .gc b{font-size:.8rem;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgrid .gc small{font-size:.7rem}
+.bgrid .gc.me{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.lb.mini{padding:10px 12px}
+.twrap{overflow-x:auto;background:var(--surface);border:2px solid var(--line);border-radius:12px}
+table.st{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.st th,table.st td{padding:8px 10px;text-align:right;border-top:1px solid color-mix(in srgb,var(--line) 18%,transparent)}
+table.st th{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-top:0}
+table.st th:first-child,table.st td:first-child{text-align:left;font-weight:700}
+.rulesp{line-height:1.5}
 .lb{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .lb h3{font-family:var(--f-display);font-size:1.15rem;margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .lb h3 small{font-family:var(--f-body);font-size:.82rem;color:var(--muted);font-weight:600}
@@ -116,11 +167,12 @@ label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(
 <div class="wrap">
   <header>
     <h1>Meow<span>doku</span></h1>
-    <div class="stats">
-      <div class="hearts" id="hearts" aria-label="Vidas"></div>
-      <div class="timer" id="timer">0:00</div>
-    </div>
+    <button class="btn rankbtn" id="openRank" type="button">🏆 Clasificaciones</button>
   </header>
+  <button class="champ" id="champ" type="button" hidden>
+    <span class="cup" aria-hidden="true">🏆</span>
+    <span class="ctext"><span class="clbl">Campeón de la semana pasada</span><b id="champName"></b><small id="champInfo"></small></span>
+  </button>
 
   <div class="row">
     <span class="lbl">Del día</span>
@@ -140,7 +192,7 @@ label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(
       <button class="chip free" data-n="9">9×9</button>
     </div>
     <span class="spacer"></span>
-    <span class="small" id="best"></span><span class="small">v7</span>
+    <span class="small" id="best"></span><span class="small">v8</span>
   </div>
 
   <div class="idrow">
@@ -155,6 +207,11 @@ label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(
   <p class="small" id="idmsg" hidden></p>
   <p class="rival" id="rival" hidden></p>
 
+  <div class="playbar">
+    <div class="hearts" id="hearts" aria-label="Vidas"></div>
+    <span class="mode" id="modeLbl"></span>
+    <div class="timer" id="timer">0:00</div>
+  </div>
   <div class="boardbox">
     <div class="board" id="board" role="grid" aria-label="Tablero"></div>
     <div class="overlay cover" id="startOv">
@@ -196,7 +253,21 @@ label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(
     <p class="small" id="lbNote"></p>
   </section>
 
-  <p class="rules"><b>Reglas:</b> un gato por fila, por columna y por habitación de color. Los gatos nunca se tocan, tampoco en diagonal. Cada gato mal colocado cuesta una vida; con tres fallos, la partida termina. El tiempo corre solo con la pantalla activa. En la clasificación del día cuenta el primer intento y cada vida perdida suma 30 s.</p>
+  <div class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="pwrap">
+      <div class="phead"><h2 id="pTitle">Clasificaciones</h2><button class="btn sm" id="pClose" type="button">Cerrar</button></div>
+      <div class="tabs" id="tabs" role="group" aria-label="Clasificación">
+        <button type="button" data-tab="week">Esta semana</button>
+        <button type="button" data-tab="prev">Semana pasada</button>
+        <button type="button" data-tab="today">Hoy</button>
+        <button type="button" data-tab="me">Tú</button>
+      </div>
+      <div id="pBody"></div>
+      <p class="small rulesp">Temporada de lunes a domingo con los Meowdokus del día. Puntos por tablero: 1º 10 · 2º 7 · 3º 5 · 4º 4 · 5º 3 · resto que lo resuelve 2 · sin vidas 0. Cada vida perdida suma 1 min al tiempo. Empate: más victorias y después menos tiempo total.</p>
+    </div>
+  </div>
+
+  <p class="rules"><b>Reglas:</b> un gato por fila, por columna y por habitación de color. Los gatos nunca se tocan, tampoco en diagonal. Cada gato mal colocado cuesta una vida; con tres fallos, la partida termina. El tiempo corre solo con la pantalla activa. En el del día cuenta el primer intento (si reinicias en los primeros 10 s, no se gasta) y cada vida perdida suma 1 minuto.</p>
 </div>
 
 <script>
@@ -206,7 +277,7 @@ const boardEl=$('board');
 const CAT=`<svg class="catsvg" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 40 L22 10 L42 28 Q50 26 58 28 L78 10 L82 40 Q90 56 82 72 Q70 90 50 90 Q30 90 18 72 Q10 56 18 40Z" fill="var(--cat)"/><path d="M25 32 L27 18 L37 28Z M75 32 L73 18 L63 28Z" fill="var(--cat-ear)"/><circle cx="38" cy="54" r="5" fill="var(--bg)"/><circle cx="62" cy="54" r="5" fill="var(--bg)"/><path d="M46 66 L54 66 L50 71Z" fill="var(--cat-ear)"/><path d="M50 71 Q45 77 40 74 M50 71 Q55 77 60 74" stroke="var(--bg)" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
 const XS=`<svg class="x" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg>`;
 const HEART=`<svg class="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
-const PENALTY=30000;
+const PENALTY=60000;
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
 let S;
@@ -338,7 +409,9 @@ function dailyKey(d,n){return 'meowdoku-daily-'+d+'-'+n}
 function localDaily(d,n){try{return JSON.parse(lsGet(dailyKey(d,n))||'null')}catch(e){return null}}
 
 /* ---------- partida ---------- */
+function freeAttempt(){if(S&&S.counts&&!S.over&&cur()<10000){try{localStorage.removeItem(dailyKey(S.day,S.n))}catch(e){}S.counts=false;return true}return false}
 function newGame(n,code){
+  freeAttempt();
   $('shareBtn').textContent='Compartir resultado';
   code=code||newCode();
   rand=mulberry(seedFrom(n+'-'+code));
@@ -351,9 +424,11 @@ function newGame(n,code){
 }
 function playDaily(n){newGame(n,dayCode(today()))}
 function restart(){
+  const freed=freeAttempt();
   S.cell=Array.from({length:S.n},()=>new Array(S.n).fill(0));
   S.hearts=3;S.hist=[];S.elapsed=0;S.runAt=0;S.started=false;S.over=false;
-  render();drawStart();
+  render();drawStart();drawChips();
+  if(freed)flash('Reiniciado antes de 10 s: el intento del día sigue disponible.');
 }
 function drawStart(){
   const ov=$('startOv');
@@ -364,9 +439,10 @@ function drawStart(){
   let t='El tiempo empieza al pulsar y se para si sales de la pantalla.';
   if(isToday){
     const done=localDaily(S.day,S.n)||myDaily();
-    t=done?'Ya jugaste el de hoy: esta partida no cuenta para la clasificación.':'Primer intento: cuenta para la clasificación del día.';
+    t=done?'Ya jugaste el de hoy: esta partida no cuenta para la clasificación.':'Primer intento: cuenta para la clasificación. Si reinicias en los primeros 10 s, no se gasta.';
   }else if(S.day){t='Tablero de un día pasado: no cuenta para la clasificación.'}
   $('stText').textContent=t;
+  $('modeLbl').textContent=S.day?`Del día · ${S.n}×${S.n}`:`Libre · ${S.n}×${S.n}`;
   const needNick=backend==='sb'&&isToday&&!(localDaily(S.day,S.n)||myDaily());
   $('nickRow').hidden=!needNick;if(needNick)$('nick').value=getNick();
 }
@@ -489,59 +565,65 @@ $('shareBtn').onclick=()=>{const t=shareText();
   const copy=()=>{try{navigator.clipboard.writeText(t).then(()=>{show();$('shareBtn').textContent='Copiado ✓'},()=>show('Mantén pulsado el texto para copiarlo.'))}catch(e){show('Mantén pulsado el texto para copiarlo.')}};
   if(navigator.share){navigator.share({text:t}).catch(err=>{if(!err||err.name!=='AbortError')copy()})}else copy()};
 
-/* ---------- clasificación del día ----------
-   En GitHub Pages: Supabase (cualquiera con el enlace, apodo + id de dispositivo).
-   Dentro de Claude: base de datos del artefacto (usuarios de Claude invitados). */
+/* ---------- clasificaciones (Supabase, solo en la web) ---------- */
 const SB_URL='https://xyptuyngzkpwrwhhykbp.supabase.co';
 const SB_KEY='sb_publishable_A2fpNq--Vc8CcNG98r7b6A_PLM1k6Sz';
 const USE_SB=/github\.io$/.test(location.hostname)||/[?&]sb=1/.test(location.search);
-let backend=null,dbState='off',lbEntries=[],lbFor='',myId=null,lbTimer=null,pollT=null;
-let DB=null,USER=null,claudeRows=[];
+const PTS=[10,7,5,4,3],PTS_REST=2;
+let backend=null,dbState='off',lbEntries=[],lbFor='',myId=null,pollT=null;
+let weekRows=[],weekLoaded=false,myRows=null,tab='week';
 function getNick(){return (lsGet('meowdoku-nick')||'').trim()}
 function deviceId(){let id=lsGet('meowdoku-player');if(!id){id=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));lsSet('meowdoku-player',id)}return id}
 function myDaily(){if(!S||!S.day||!myId||lbFor!==S.day+'_'+S.n)return null;return lbEntries.find(e=>e.id===myId)||null}
 function lbKey(){return S&&S.day?S.day+'_'+S.n:''}
+function adj(e){return e.t+(3-e.h)*PENALTY}
+function addDays(d,k){const[y,m,dd]=d.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,dd+k));return x.toISOString().slice(0,10)}
+function monday(d){const[y,m,dd]=d.split('-').map(Number);const dow=new Date(Date.UTC(y,m-1,dd)).getUTCDay();return addDays(d,-((dow+6)%7))}
+function rangeTxt(a,b){return `${niceDay(a)} – ${niceDay(b)}`}
+const DIAS=['lun','mar','mié','jue','vie','sáb','dom'];
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 
 async function sbFetch(path,opt={}){
   const r=await fetch(SB_URL+'/rest/v1/'+path,{...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})}});
   if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
   return opt.method==='POST'?null:r.json();
 }
+const toEntry=x=>({id:x.player,name:x.nick,t:x.ms,h:x.hearts,ok:x.solved,day:x.day,n:x.size,at:x.created_at});
+
+/* tablero del día en curso */
 async function loadLb(){
-  if(!S||!S.day||!backend)return;
+  if(!S||!S.day||backend!=='sb')return;
   const key=lbKey(),[d,n]=[S.day,S.n];
-  if(backend==='sb'){
-    try{
-      const rows=await sbFetch(`meowdoku_daily?select=player,nick,ms,hearts,solved&day=eq.${d}&size=eq.${n}&limit=500`);
-      if(lbKey()!==key)return;
-      lbEntries=rows.map(x=>({id:x.player,name:x.nick,t:x.ms,h:x.hearts,ok:x.solved}));lbFor=key;dbState='on';
-    }catch(e){dbState='error'}
-  }else{
-    const k=d+'_'+n;
-    lbEntries=claudeRows.map(x=>({id:x.id,...(x.r&&x.r[k]||{})})).filter(x=>typeof x.t==='number');lbFor=key;
-    if(USER&&lbEntries.length){try{const ps=await USER.profiles(lbEntries.map(e=>e.id));lbEntries.forEach(e=>e.name=ps[e.id]&&ps[e.id].name)}catch(e){}}
-  }
+  try{
+    const rows=await sbFetch(`meowdoku_daily?select=player,nick,ms,hearts,solved&day=eq.${d}&size=eq.${n}&limit=500`);
+    if(lbKey()!==key)return;
+    lbEntries=rows.map(toEntry);lbFor=key;dbState='on';
+  }catch(e){dbState='error'}
   renderLb();if(!S.started)drawStart();
 }
 async function recordDaily(res){
   const d=S.day,n=S.n;
   lsSet(dailyKey(d,n),JSON.stringify(res));drawChips();
-  if(!backend||!myId)return;
+  if(backend!=='sb'||!myId)return;
   try{
-    if(backend==='sb'){
-      await sbFetch('meowdoku_daily',{method:'POST',headers:{Prefer:'return=minimal'},
-        body:JSON.stringify({day:d,size:n,player:myId,nick:getNick()||'Anónimo',ms:Math.max(1000,Math.min(3600000,Math.round(res.t))),hearts:res.h,solved:res.ok})});
-    }else{
-      const ref=DB.doc('daily/'+myId);const snap=await ref.get();
-      const r=(snap.exists&&snap.data()&&snap.data().r)||{};const k=d+'_'+n;
-      if(r[k])return;
-      const cutoff=new Date(Date.now()-45*864e5).toISOString().slice(0,10);
-      for(const key of Object.keys(r))if(key.slice(0,10)<cutoff)delete r[key];
-      r[k]={t:Math.round(res.t),h:res.h,ok:res.ok,at:new Date().toISOString()};
-      await ref.set({r});return;
-    }
+    await sbFetch('meowdoku_daily',{method:'POST',headers:{Prefer:'return=minimal'},
+      body:JSON.stringify({day:d,size:n,player:myId,nick:getNick()||'Anónimo',ms:Math.max(1000,Math.min(3600000,Math.round(res.t))),hearts:res.h,solved:res.ok})});
   }catch(e){if(e&&e.status!==409)flash('No se pudo guardar en la clasificación. Tu resultado queda en este móvil.',true)}
-  loadLb();
+  myRows=null;loadLb();loadWeeks();
+}
+function rankRows(ent){return ent.slice().sort((a,b)=>(b.ok-a.ok)||(adj(a)-adj(b)))}
+function fillList(list,ent){
+  list.innerHTML='';let pos=0;
+  for(const e of rankRows(ent)){
+    const li=el('li');
+    if(e.ok){pos++;if(pos===1)li.classList.add('p1')}else li.classList.add('dnf');
+    if(e.id===myId)li.classList.add('me');
+    const T=el('span','tm');
+    if(e.ok){const pen=(3-e.h)*PENALTY;T.textContent=fmt(adj(e));if(pen)T.appendChild(el('small',null,`${fmt(e.t)} + ${pen/60000} min`))}
+    else T.textContent='sin vidas';
+    li.append(el('span','pos',e.ok?pos:'–'),el('span','who',e.name||'Jugador'),el('span','hs',e.ok?hearts(e.h):''),T);
+    list.appendChild(li);
+  }
 }
 function renderLb(){
   const box=$('lb');
@@ -549,42 +631,123 @@ function renderLb(){
   box.hidden=false;
   $('lbTitle').textContent='Clasificación del día';
   $('lbSub').textContent=`${niceDay(S.day)} · ${S.n}×${S.n}`;
-  const list=$('lbList');list.innerHTML='';
-  if(dbState==='loading'||lbFor!==lbKey()){$('lbNote').textContent='Cargando clasificación…';return}
-  if(dbState==='error'){$('lbNote').textContent='No se pudo cargar la clasificación. Revisa la conexión.';return}
-  const ent=lbEntries.slice().sort((a,b)=>(b.ok-a.ok)||((a.t+(3-a.h)*PENALTY)-(b.t+(3-b.h)*PENALTY)));
-  let pos=0;
-  for(const e of ent){
-    const li=document.createElement('li');
-    if(e.ok){pos++;if(pos===1)li.classList.add('p1')}else li.classList.add('dnf');
-    if(e.id===myId)li.classList.add('me');
-    const P=document.createElement('span');P.className='pos';P.textContent=e.ok?pos:'–';
-    const W=document.createElement('span');W.className='who';W.textContent=e.name||'Jugador';
-    const H=document.createElement('span');H.className='hs';H.textContent=e.ok?hearts(e.h):'';
-    const T=document.createElement('span');T.className='tm';
-    if(e.ok){const pen=(3-e.h)*PENALTY;T.textContent=fmt(e.t+pen);if(pen){const sm=document.createElement('small');sm.textContent=`${fmt(e.t)} + ${pen/1000} s`;T.appendChild(sm)}}
-    else T.textContent='sin vidas';
-    li.append(P,W,H,T);list.appendChild(li);
-  }
-  const mine=ent.find(e=>e.id===myId);
-  $('lbNote').textContent=ent.length?(mine?'Se actualiza sola cada 30 s.':'Juega el del día para entrar en la tabla. Cuenta el primer intento.'):'Nadie lo ha resuelto todavía. Pulsa Empezar y estrena la tabla.';
+  const list=$('lbList');
+  if(dbState==='loading'||lbFor!==lbKey()){list.innerHTML='';$('lbNote').textContent='Cargando clasificación…';return}
+  if(dbState==='error'){list.innerHTML='';$('lbNote').textContent='No se pudo cargar la clasificación. Revisa la conexión.';return}
+  fillList(list,lbEntries);
+  const mine=lbEntries.find(e=>e.id===myId);
+  $('lbNote').textContent=lbEntries.length?(mine?'Se actualiza sola cada 30 s.':'Juega el del día para entrar en la tabla. Cuenta el primer intento.'):'Nadie lo ha resuelto todavía. Pulsa Empezar y estrena la tabla.';
 }
-function poll(){clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&backend==='sb'&&S&&S.day)loadLb()},30000)}
+
+/* temporadas semanales: lunes a domingo, hora de Madrid */
+async function loadWeeks(){
+  if(backend!=='sb')return;
+  const mon=monday(today()),prev=addDays(mon,-7),sun=addDays(mon,6);
+  try{
+    const rows=await sbFetch(`meowdoku_daily?select=player,nick,day,size,ms,hearts,solved,created_at&day=gte.${prev}&day=lte.${sun}&order=created_at.asc&limit=10000`);
+    weekRows=rows.map(toEntry);weekLoaded=true;
+  }catch(e){}
+  drawChamp();if(!$('panel').hidden)renderPanel();
+}
+function standings(from,to){
+  const rows=weekRows.filter(e=>e.day>=from&&e.day<=to);
+  const P={},boards={};
+  for(const e of rows){
+    (boards[e.day+'_'+e.n]=boards[e.day+'_'+e.n]||[]).push(e);
+    const p=P[e.id]=P[e.id]||{id:e.id,name:e.name,pts:0,wins:0,played:0,solved:0,time:0};
+    p.name=e.name||p.name;p.played++;
+  }
+  const winners={};
+  for(const[k,list]of Object.entries(boards)){
+    rankRows(list).forEach((e,i)=>{
+      if(!e.ok)return;
+      const p=P[e.id];p.solved++;p.time+=adj(e);p.pts+=i<PTS.length?PTS[i]:PTS_REST;
+      if(i===0){p.wins++;winners[k]=e}
+    });
+  }
+  const table=Object.values(P).sort((a,b)=>(b.pts-a.pts)||(b.wins-a.wins)||(a.time-b.time));
+  return{table,winners,boards};
+}
+function drawChamp(){
+  const box=$('champ');
+  if(backend!=='sb'||!weekLoaded){box.hidden=true;return}
+  const mon=monday(today()),prev=addDays(mon,-7);
+  const{table}=standings(prev,addDays(prev,6));
+  if(!table.length||!table[0].pts){box.hidden=true;return}
+  const w=table[0];
+  $('champName').textContent=w.name||'Jugador';
+  $('champInfo').textContent=`${w.pts} pts · semana ${rangeTxt(prev,addDays(prev,6))}`;
+  box.hidden=false;
+}
+
+/* panel de clasificaciones */
+function openPanel(t){if(t)tab=t;$('panel').hidden=false;document.body.classList.add('noscroll');renderPanel();loadWeeks();if(tab==='me'&&!myRows)loadMine();$('pClose').focus()}
+function closePanel(){$('panel').hidden=true;document.body.classList.remove('noscroll');$('openRank').focus()}
+async function loadMine(){
+  if(backend!=='sb'||!myId)return;
+  try{myRows=(await sbFetch(`meowdoku_daily?select=player,nick,day,size,ms,hearts,solved,created_at&player=eq.${myId}&limit=5000`)).map(toEntry)}catch(e){myRows=[]}
+  if(!$('panel').hidden&&tab==='me')renderPanel();
+}
+function weekTable(from,to,body,live){
+  const{table,winners}=standings(from,to);
+  const head=el('p','small',`${rangeTxt(from,to)}`+(live?` · ${daysLeft(to)}`:' · cerrada'));
+  body.append(head);
+  if(!table.length){body.append(el('p','empty',live?'Todavía nadie ha jugado esta semana. Los del día suman puntos.':'Esa semana no jugó nadie.'));return}
+  const ol=el('ol','wk');
+  table.forEach((p,i)=>{
+    const li=el('li');if(i===0&&p.pts)li.classList.add('p1');if(p.id===myId)li.classList.add('me');
+    const who=el('span','who2');who.append(el('b',null,p.name||'Jugador'),el('small',null,`${p.wins} ${p.wins===1?'victoria':'victorias'} · ${p.solved}/${p.played} resueltos · ${fmt(p.time)}`));
+    li.append(el('span','pos',i+1),who,el('span','pts',p.pts));
+    ol.append(li);
+  });
+  body.append(ol);
+  // ganadores por tablero
+  const grid=el('div','bgrid');
+  grid.append(el('span','gh',''));[6,7,8,9].forEach(n=>grid.append(el('span','gh',`${n}×${n}`)));
+  for(let i=0;i<7;i++){
+    const d=addDays(from,i);if(d>today())break;
+    grid.append(el('span','gd',`${DIAS[i]} ${+d.slice(8)}`));
+    [6,7,8,9].forEach(n=>{const w=winners[d+'_'+n];const c=el('span','gc'+(w&&w.id===myId?' me':''));
+      if(w){c.append(el('b',null,w.name||'—'),el('small',null,fmt(adj(w))))}else c.textContent='·';grid.append(c)});
+  }
+  const wrap=el('div','gwrap');wrap.append(el('h4',null,'Ganador de cada tablero'),grid);body.append(wrap);
+}
+function daysLeft(to){const n=Math.round((Date.parse(to)-Date.parse(today()))/864e5);return n<=0?'último día':`quedan ${n+1} días`}
+function renderPanel(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  const body=$('pBody');body.innerHTML='';
+  if(backend!=='sb'){body.append(el('p','empty','Las clasificaciones funcionan en la versión web: mcmanu85.github.io/biz/meowdoku.html'));return}
+  if(!weekLoaded&&tab!=='me'){body.append(el('p','empty','Cargando…'));return}
+  const mon=monday(today());
+  if(tab==='week')weekTable(mon,addDays(mon,6),body,true);
+  else if(tab==='prev')weekTable(addDays(mon,-7),addDays(mon,-1),body,false);
+  else if(tab==='today'){
+    const d=today();body.append(el('p','small',`Del día · ${niceDay(d)}`));
+    [6,7,8,9].forEach(n=>{
+      const ent=weekRows.filter(e=>e.day===d&&e.n===n);
+      const sec=el('section','lb mini');const h=el('h3',null,`${n}×${n}`);h.append(el('small',null,ent.length?` ${ent.length} ${ent.length===1?'jugador':'jugadores'}`:' sin jugar'));
+      const ol=el('ol');fillList(ol,ent);sec.append(h,ol);body.append(sec);
+    });
+  }else{
+    if(!myRows){body.append(el('p','empty','Cargando tus partidas…'));return}
+    body.append(el('p','small',`${getNick()||'Sin apodo'} · partidas del día jugadas desde este móvil`));
+    if(!myRows.length){body.append(el('p','empty','Aún no tienes partidas del día registradas.'));return}
+    const t=el('table','st');const tr=el('tr');['Tamaño','Jugadas','Resueltas','Mejor','Media'].forEach(h=>tr.append(el('th',null,h)));t.append(tr);
+    [6,7,8,9].forEach(n=>{
+      const r=myRows.filter(e=>e.n===n),ok=r.filter(e=>e.ok);
+      const best=ok.length?Math.min(...ok.map(adj)):0,avg=ok.length?ok.reduce((s,e)=>s+adj(e),0)/ok.length:0;
+      const row=el('tr');[`${n}×${n}`,r.length,ok.length,best?fmt(best):'—',avg?fmt(avg):'—'].forEach(v=>row.append(el('td',null,v)));t.append(row);
+    });
+    const tw=el('div','twrap');tw.append(t);body.append(tw);
+    const all=myRows.length,ok=myRows.filter(e=>e.ok).length,perfect=myRows.filter(e=>e.ok&&e.h===3).length;
+    body.append(el('p','small',`${ok}/${all} resueltas (${Math.round(ok/all*100)} %) · ${perfect} sin perder vidas`));
+  }
+}
+function poll(){clearInterval(pollT);pollT=setInterval(()=>{if(document.hidden||backend!=='sb')return;if(S&&S.day)loadLb();if(!$('panel').hidden)loadWeeks()},30000)}
 async function initDb(){
-  if(USE_SB){backend='sb';myId=deviceId();dbState='loading';renderLb();await loadLb();poll();return}
-  if(!window.claude||!window.claude.use)return;
-  dbState='loading';renderLb();
-  lbTimer=setTimeout(()=>{if(dbState==='loading'){dbState='off';renderLb()}},10000);
-  let db=null;
-  try{[db,USER]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){}
-  if(!db){clearTimeout(lbTimer);dbState='off';renderLb();return}
-  DB=db;backend='claude';
-  try{myId=USER?await USER.id():null}catch(e){}
-  DB.collection('daily').onSnapshot(snap=>{
-    clearTimeout(lbTimer);dbState='on';
-    claudeRows=snap.docs.map(d=>({id:d.id,r:(d.data()||{}).r||{}}));
-    loadLb();
-  },()=>{clearTimeout(lbTimer);dbState='error';renderLb()});
+  if(!USE_SB){$('openRank').hidden=true;return}
+  backend='sb';myId=deviceId();dbState='loading';renderLb();
+  await Promise.all([loadLb(),loadWeeks()]);poll();
 }
 
 /* ---------- entrada ---------- */
@@ -630,6 +793,11 @@ boardEl.addEventListener('keydown',e=>{
 document.querySelectorAll('.chip.free').forEach(ch=>ch.onclick=()=>newGame(+ch.dataset.n));
 document.querySelectorAll('.chip.day').forEach(ch=>ch.onclick=()=>playDaily(+ch.dataset.d));
 $('startBtn').onclick=start;
+$('openRank').onclick=()=>openPanel();
+$('champ').onclick=()=>openPanel('prev');
+$('pClose').onclick=closePanel;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel();if(tab==='me'&&!myRows)loadMine()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden)closePanel()});
 $('undo').onclick=undo;$('restart').onclick=restart;
 $('newg').onclick=()=>newGame(S.n);
 $('ovBtn').onclick=()=>newGame(S.n);
