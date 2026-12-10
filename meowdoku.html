@@ -152,6 +152,28 @@ table.st th,table.st td{padding:8px 10px;text-align:right;border-top:1px solid c
 table.st th{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-top:0}
 table.st th:first-child,table.st td:first-child{text-align:left;font-weight:700}
 .rulesp{line-height:1.5}
+.bgrid .gc.tap{cursor:pointer}
+.bgrid .gc.tap:hover,.bgrid .gc.tap:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.gwrap .small{margin:8px 0 0}
+.dhead{margin:4px 0 0;font-family:var(--f-display);font-size:1.05rem}
+details.day{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:0 12px;scroll-margin-top:12px}
+details.day summary{cursor:pointer;padding:10px 0;font-family:var(--f-display);font-weight:600;font-size:1rem}
+details.day[open] summary{border-bottom:1px solid color-mix(in srgb,var(--line) 18%,transparent)}
+.bd{padding:8px 0}
+.bd h5{margin:0 0 2px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+ol.tl{list-style:none;margin:0;padding:0}
+ol.tl li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto auto 2.4em;gap:8px;align-items:center;padding:5px 0;font-variant-numeric:tabular-nums;border-top:1px solid color-mix(in srgb,var(--line) 12%,transparent)}
+ol.tl li:first-child{border-top:0}
+ol.tl .pos{font-family:var(--f-display);font-weight:700;color:var(--muted);text-align:center}
+ol.tl li:first-child .pos{color:var(--gold)}
+ol.tl .who{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.tl li.me .who::after{content:" · tú";color:var(--accent)}
+ol.tl .hs{font-size:.72rem;letter-spacing:-1px}
+ol.tl .tm{font-family:var(--f-display);font-weight:600;text-align:right}
+ol.tl .tm small{display:block;font-family:var(--f-body);font-size:.68rem;color:var(--muted);font-weight:600}
+ol.tl li.dnf .tm,ol.tl li.dnf .who{color:var(--muted)}
+ol.tl .pp{font-size:.8rem;font-weight:700;color:var(--good);text-align:right}
+ol.tl li.dnf .pp{color:var(--muted)}
 .lb{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .lb h3{font-family:var(--f-display);font-size:1.15rem;margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .lb h3 small{font-family:var(--f-body);font-size:.82rem;color:var(--muted);font-weight:600}
@@ -195,7 +217,7 @@ table.st th:first-child,table.st td:first-child{text-align:left;font-weight:700}
       <button class="chip free" data-n="9">9×9</button>
     </div>
     <span class="spacer"></span>
-    <span class="small" id="best"></span><span class="small">v10</span>
+    <span class="small" id="best"></span><span class="small">v11</span>
   </div>
 
   <p class="small" id="idmsg" hidden></p>
@@ -692,7 +714,7 @@ async function loadMine(){
   if(!$('panel').hidden&&tab==='me')renderPanel();
 }
 function weekTable(from,to,body,live){
-  const{table,winners}=standings(from,to);
+  const{table,winners,boards}=standings(from,to);
   const head=el('p','small',`${rangeTxt(from,to)}`+(live?` · ${daysLeft(to)}`:' · cerrada'));
   body.append(head);
   if(!table.length){body.append(el('p','empty',live?'Todavía nadie ha jugado esta semana. Los del día suman puntos.':'Esa semana no jugó nadie.'));return}
@@ -711,10 +733,34 @@ function weekTable(from,to,body,live){
     const d=addDays(from,i);if(d>today())break;
     grid.append(el('span','gd',`${DIAS[i]} ${+d.slice(8)}`));
     [6,7,8,9].forEach(n=>{const w=winners[d+'_'+n];const c=el('span','gc'+(w&&w.id===myId?' me':''));
-      if(w){c.append(el('b',null,w.name||'—'),el('small',null,fmt(adj(w))))}else c.textContent='·';grid.append(c)});
+      if(w){c.append(el('b',null,w.name||'—'),el('small',null,fmt(adj(w))));c.classList.add('tap');c.setAttribute('role','button');c.tabIndex=0;c.onclick=()=>openDay(d)}else c.textContent='·';grid.append(c)});
   }
-  const wrap=el('div','gwrap');wrap.append(el('h4',null,'Ganador de cada tablero'),grid);body.append(wrap);
+  const wrap=el('div','gwrap');wrap.append(el('h4',null,'Ganador de cada tablero'),grid,el('p','small','Toca un ganador para ver todos los tiempos de ese día.'));body.append(wrap);
+  // todos los tiempos, día a día (el más reciente primero)
+  body.append(el('h4','dhead','Todos los tiempos'));
+  const days=[...new Set(Object.keys(boards).map(k=>k.slice(0,10)))].sort().reverse();
+  days.forEach((d,i)=>{
+    const det=el('details','day');det.id='day-'+d;if(i===0)det.open=true;
+    const dow=DIAS[(new Date(d+'T12:00:00Z').getUTCDay()+6)%7];
+    det.append(el('summary',null,`${dow} ${niceDay(d)}`));
+    [6,7,8,9].forEach(n=>{
+      const list=boards[d+'_'+n];if(!list)return;
+      const sec=el('div','bd');sec.append(el('h5',null,`${n}×${n}`));
+      const ol=el('ol','tl');
+      rankRows(list).forEach((e,j)=>{
+        const li=el('li');if(e.id===myId)li.classList.add('me');if(!e.ok)li.classList.add('dnf');
+        const pts=e.ok?(j<PTS.length?PTS[j]:PTS_REST):0;
+        const tm=el('span','tm');
+        if(e.ok){tm.textContent=fmt(adj(e));const pen=(3-e.h)*PENALTY;tm.append(el('small',null,pen?`${fmt(e.t)} + ${pen/60000} min`:'sin penalización'))}else tm.textContent='sin vidas';
+        li.append(el('span','pos',e.ok?j+1:'–'),el('span','who',e.name||'Jugador'),el('span','hs',e.ok?hearts(e.h):''),tm,el('span','pp',`+${pts}`));
+        ol.append(li);
+      });
+      sec.append(ol);det.append(sec);
+    });
+    body.append(det);
+  });
 }
+function openDay(d){const det=$('day-'+d);if(!det)return;det.open=true;det.scrollIntoView({behavior:'smooth',block:'start'})}
 function daysLeft(to){const n=Math.round((Date.parse(to)-Date.parse(today()))/864e5);return n<=0?'último día':`quedan ${n+1} días`}
 function renderPanel(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
