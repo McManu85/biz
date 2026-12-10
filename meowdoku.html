@@ -66,8 +66,11 @@ h1 span{color:var(--accent)}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @keyframes fade{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.cell .catsvg,.cell.wrong,.cell.wrong::after{animation:none}}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;background:color-mix(in srgb,var(--bg) 82%,transparent);
   border-radius:12px;text-align:center;padding:20px;backdrop-filter:blur(2px)}
+.ovlb{margin-top:12px;text-align:left;padding:8px 12px}
+.ovlb h3{font-size:1rem}
+.ovlb .small{margin:0!important;font-size:.78rem}
 .overlay.cover{background:var(--bg);border:3px solid var(--line)}
 .overlay h2{font-family:var(--f-display);font-size:1.7rem;margin:0 0 6px;text-wrap:balance}
 .overlay p{margin:0 0 14px;color:var(--muted);text-wrap:balance}
@@ -173,10 +176,6 @@ table.st th:first-child,table.st td:first-child{text-align:left;font-weight:700}
     <h1>Meow<span>doku</span></h1>
     <button class="btn rankbtn" id="openRank" type="button">🏆 Clasificaciones</button>
   </header>
-  <button class="champ" id="champ" type="button" hidden>
-    <span class="cup" aria-hidden="true">🏆</span>
-    <span class="ctext"><span class="clbl">Campeón de la semana pasada</span><b id="champName"></b><small id="champInfo"></small></span>
-  </button>
 
   <div class="row">
     <span class="lbl">Del día</span>
@@ -196,7 +195,7 @@ table.st th:first-child,table.st td:first-child{text-align:left;font-weight:700}
       <button class="chip free" data-n="9">9×9</button>
     </div>
     <span class="spacer"></span>
-    <span class="small" id="best"></span><span class="small">v9</span>
+    <span class="small" id="best"></span><span class="small">v10</span>
   </div>
 
   <p class="small" id="idmsg" hidden></p>
@@ -228,6 +227,11 @@ table.st th:first-child,table.st td:first-child{text-align:left;font-weight:700}
           <button class="btn" id="ovBtn" type="button">Nuevo tablero</button>
         </div>
         <p id="shareTxt" hidden></p>
+        <section class="lb ovlb" id="lb" hidden aria-live="polite">
+          <h3><span id="lbTitle">Clasificación del día</span> <small id="lbSub"></small></h3>
+          <ol id="lbList"></ol>
+          <p class="small" id="lbNote"></p>
+        </section>
       </div>
     </div>
   </div>
@@ -243,12 +247,6 @@ table.st th:first-child,table.st td:first-child{text-align:left;font-weight:700}
     <button class="btn" id="restart">Reiniciar</button>
     <button class="btn primary" id="newg">Nuevo</button>
   </div>
-
-  <section class="lb" id="lb" hidden aria-live="polite">
-    <h3><span id="lbTitle">Clasificación del día</span> <small id="lbSub"></small></h3>
-    <ol id="lbList"></ol>
-    <p class="small" id="lbNote"></p>
-  </section>
 
   <div class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
     <div class="pwrap">
@@ -565,7 +563,7 @@ function lose(){
   S.sol.forEach((c,r)=>{if(S.cell[r][c]!==2)S.cell[r][c]=2});drawCells();
   setTimeout(()=>{showOverlay('Sin vidas','Aquí tienes dónde dormían los gatos.');drawCompare(S.elapsed,0,true)},900);
 }
-function showOverlay(t,p,win){$('ovTitle').textContent=t;$('ovText').textContent=p;$('shareBtn').hidden=!win;$('shareTxt').hidden=true;$('cmp').hidden=true;$('cmpRes').hidden=true;$('overlay').hidden=false}
+function showOverlay(t,p,win){setTimeout(renderLb,0);$('ovTitle').textContent=t;$('ovText').textContent=p;$('shareBtn').hidden=!win;$('shareTxt').hidden=true;$('cmp').hidden=true;$('cmpRes').hidden=true;$('overlay').hidden=false}
 function shareText(){
   const sec=Math.floor(S.elapsed/1000);
   const head=S.day?`🐱 Meowdoku del día ${niceDay(S.day)} · ${S.n}×${S.n}`:`🐱 Meowdoku ${S.n}×${S.n} · ${S.id}`;
@@ -619,6 +617,7 @@ async function recordDaily(res){
   const d=S.day,n=S.n;
   lsSet(dailyKey(d,n),JSON.stringify(res));drawChips();
   if(backend!=='sb'||!myId)return;
+  lbFor='';renderLb();
   try{
     await sbFetch('meowdoku_daily',{method:'POST',headers:{Prefer:'return=minimal'},
       body:JSON.stringify({day:d,size:n,player:myId,nick:getNick()||'Anónimo',ms:Math.max(1000,Math.min(3600000,Math.round(res.t))),hearts:res.h,solved:res.ok})});
@@ -641,7 +640,7 @@ function fillList(list,ent){
 }
 function renderLb(){
   const box=$('lb');
-  if(!S||!S.day||dbState==='off'){box.hidden=true;return}
+  if(!S||!S.day||!S.over||dbState==='off'){box.hidden=true;return}
   box.hidden=false;
   $('lbTitle').textContent='Clasificación del día';
   $('lbSub').textContent=`${niceDay(S.day)} · ${S.n}×${S.n}`;
@@ -650,7 +649,7 @@ function renderLb(){
   if(dbState==='error'){list.innerHTML='';$('lbNote').textContent='No se pudo cargar la clasificación. Revisa la conexión.';return}
   fillList(list,lbEntries);
   const mine=lbEntries.find(e=>e.id===myId);
-  $('lbNote').textContent=lbEntries.length?(mine?'Se actualiza sola cada 30 s.':'Juega el del día para entrar en la tabla. Cuenta el primer intento.'):'Nadie lo ha resuelto todavía. Pulsa Empezar y estrena la tabla.';
+  $('lbNote').textContent=lbEntries.length?(mine?'Se actualiza sola cada 30 s.':S.day!==today()?'Tablero de un día pasado: tu partida no entra en la tabla.':'Esta partida no entra en la tabla: ya habías jugado el de hoy.'):'Nadie lo ha resuelto todavía. Pulsa Empezar y estrena la tabla.';
 }
 
 /* temporadas semanales: lunes a domingo, hora de Madrid */
@@ -682,17 +681,7 @@ function standings(from,to){
   const table=Object.values(P).sort((a,b)=>(b.pts-a.pts)||(b.wins-a.wins)||(a.time-b.time));
   return{table,winners,boards};
 }
-function drawChamp(){
-  const box=$('champ');
-  if(backend!=='sb'||!weekLoaded){box.hidden=true;return}
-  const mon=monday(today()),prev=addDays(mon,-7);
-  const{table}=standings(prev,addDays(prev,6));
-  if(!table.length||!table[0].pts){box.hidden=true;return}
-  const w=table[0];
-  $('champName').textContent=w.name||'Jugador';
-  $('champInfo').textContent=`${w.pts} pts · semana ${rangeTxt(prev,addDays(prev,6))}`;
-  box.hidden=false;
-}
+function drawChamp(){}
 
 /* panel de clasificaciones */
 function openPanel(t){if(t)tab=t;$('panel').hidden=false;document.body.classList.add('noscroll');renderPanel();loadWeeks();if(tab==='me'&&!myRows)loadMine();$('pClose').focus()}
@@ -808,7 +797,6 @@ document.querySelectorAll('.chip.free').forEach(ch=>ch.onclick=()=>newGame(+ch.d
 document.querySelectorAll('.chip.day').forEach(ch=>ch.onclick=()=>playDaily(+ch.dataset.d));
 $('startBtn').onclick=start;
 $('openRank').onclick=()=>openPanel();
-$('champ').onclick=()=>openPanel('prev');
 $('pClose').onclick=closePanel;
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel();if(tab==='me'&&!myRows)loadMine()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden)closePanel()});
