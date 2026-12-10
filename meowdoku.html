@@ -87,10 +87,14 @@ label.toggle{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(
 .rules b{color:var(--ink)}
 .small{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;margin:0}
 .small.err{color:var(--bad)}
-.idrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.idrow code{font-family:var(--f-mono);font-size:1rem;font-weight:700;letter-spacing:.06em;background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:4px 10px;user-select:all;-webkit-user-select:all}
-#loadf{display:flex;gap:6px;margin-left:auto}
-#idin{width:8.5em;font:600 1rem var(--f-mono);text-transform:uppercase;border:2px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface);color:var(--ink)}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:0 auto 10px;max-width:20em}
+.cside{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:8px 6px;min-width:0}
+.cside.win{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--surface))}
+.cside span{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cside b{font-family:var(--f-display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.cside small{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.cmp .vs{font-family:var(--f-display);font-weight:700;color:var(--accent)}
+.cmpres{font-family:var(--f-display);font-weight:700;font-size:1.1rem;color:var(--ink)!important;margin:0 0 12px!important}
 .rival{margin:0;font-size:.92rem;font-weight:700;color:var(--ink);background:var(--surface);border:2px dashed var(--accent);border-radius:10px;padding:6px 10px}
 #nick{font:600 1.05rem var(--f-body);text-align:center;width:12em;max-width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink)}
 #nickRow{margin:0 0 12px}
@@ -192,18 +196,9 @@ table.st th:first-child,table.st td:first-child{text-align:left;font-weight:700}
       <button class="chip free" data-n="9">9×9</button>
     </div>
     <span class="spacer"></span>
-    <span class="small" id="best"></span><span class="small">v8</span>
+    <span class="small" id="best"></span><span class="small">v9</span>
   </div>
 
-  <div class="idrow">
-    <span class="lbl">Partida</span>
-    <code id="gid"></code>
-    <button class="btn sm" id="copy" type="button">Copiar</button>
-    <form id="loadf" autocomplete="off">
-      <input id="idin" placeholder="7-ABC123" aria-label="ID de partida para cargar" maxlength="12">
-      <button class="btn sm" type="submit">Cargar</button>
-    </form>
-  </div>
   <p class="small" id="idmsg" hidden></p>
   <p class="rival" id="rival" hidden></p>
 
@@ -226,6 +221,8 @@ table.st th:first-child,table.st td:first-child{text-align:left;font-weight:700}
       <div>
         <h2 id="ovTitle"></h2>
         <p id="ovText"></p>
+        <div class="cmp" id="cmp" hidden></div>
+        <p class="cmpres" id="cmpRes" hidden></p>
         <div class="ovbtns">
           <button class="btn primary" id="shareBtn" type="button" hidden>Compartir resultado</button>
           <button class="btn" id="ovBtn" type="button">Nuevo tablero</button>
@@ -298,7 +295,10 @@ function codeDay(code){const m=/^D(\d{4})(\d{2})(\d{2})$/.exec(code);return m?`$
 function niceDay(d){const[y,m,dd]=d.split('-');return `${+dd} ${MESES[+m-1]}`}
 
 /* ---------- IDs ---------- */
-function parseId(v){const m=String(v||'').trim().toUpperCase().replace(/^#/,'').match(/^([6-9])-?([A-Z0-9]{4,10})(?:-(\d{1,5})-([0-3]))?$/);return m?{n:+m[1],code:m[2],rival:m[3]?{t:+m[3]*1000,h:+m[4]}:null}:null}
+function parseId(v){let raw=String(v||'').trim().replace(/^#/,'');try{raw=decodeURIComponent(raw)}catch(e){}
+  const m=raw.match(/^([6-9])-?([A-Za-z0-9]{4,10})(?:-(\d{1,5})-([0-3])(?:-([A-Za-z0-9]{1,12}))?)?$/);
+  return m?{n:+m[1],code:m[2].toUpperCase(),rival:m[3]?{t:+m[3]*1000,h:+m[4],name:m[5]||''}:null}:null}
+function cleanNick(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'').slice(0,12)}
 const BASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://mcmanu85.github.io/biz/meowdoku.html';
 function hearts(h){return '❤️'.repeat(h)+'🖤'.repeat(3-h)}
 
@@ -455,12 +455,23 @@ function start(){
   $('startOv').hidden=true;resume();
 }
 function showId(){
-  $('gid').textContent=S.id;
+  
   try{if(location.hash.slice(1)!==S.id)history.replaceState(null,'','#'+S.id)}catch(e){}
 }
 function flash(msg,err){const m=$('idmsg');m.textContent=msg;m.classList.toggle('err',!!err);m.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>m.hidden=true,3500)}
-function loadId(v){const p=parseId(v);if(!p){flash('ID no válido. Formato: tamaño-código, por ejemplo 7-K3F9Q2.',true);return false}newGame(p.n,p.code);S.rival=p.rival;drawRival();flash('Partida '+S.id+' cargada.');return true}
-function drawRival(){const el=$('rival');if(S.rival){el.textContent=`🏁 Reto: resolverlo en menos de ${fmt(S.rival.t)} (rival: ${hearts(S.rival.h)})`;el.hidden=false}else el.hidden=true}
+function loadId(v){const p=parseId(v);if(!p)return false;newGame(p.n,p.code);S.rival=p.rival;drawRival();return true}
+function rivalName(){return S.rival&&S.rival.name||'tu rival'}
+function drawRival(){const el=$('rival');if(S.rival){const pen=(3-S.rival.h)*PENALTY;el.textContent=`🏁 Reto de ${rivalName()}: ${fmt(S.rival.t)} ${hearts(S.rival.h)}`+(pen?` → cuenta ${fmt(S.rival.t+pen)}`:'')+'. ¡Supéralo!';el.hidden=false}else el.hidden=true}
+function drawCompare(t,h,lost){
+  const box=$('cmp'),res=$('cmpRes');
+  if(!S.rival){box.hidden=true;res.hidden=true;return}
+  t=Math.floor(t/1000)*1000; // el enlace guarda segundos enteros: misma precisión para los dos
+  const mine=lost?Infinity:t+(3-h)*PENALTY,theirs=S.rival.t+(3-S.rival.h)*PENALTY;
+  const side=(who,time,hh,win,dnf)=>{const d=el('div','cside'+(win?' win':''));d.append(el('span',null,who),el('b',null,dnf?'—':fmt(time+(3-hh)*PENALTY)),el('small',null,dnf?'sin vidas':`${fmt(time)} ${hearts(hh)}`));return d};
+  box.innerHTML='';box.append(side('Tú',t,h,mine<theirs,lost),el('span','vs','VS'),side(rivalName(),S.rival.t,S.rival.h,theirs<mine,false));box.hidden=false;
+  res.textContent=lost?`Gana ${rivalName()}`:mine<theirs?`¡Ganas por ${fmt(theirs-mine)}!`:mine>theirs?`${rivalName()} gana por ${fmt(mine-theirs)}`:'Empate exacto';
+  res.hidden=false;
+}
 function drawChips(){
   const td=today();
   document.querySelectorAll('.chip.day').forEach(ch=>{
@@ -543,22 +554,25 @@ function checkWin(){
   pause();S.over=true;drawTimer();
   const t=S.elapsed;
   const b=getBest();const rec=!S.day&&(!b||t<b);if(rec)lsSet(bestKey(),t);drawBest();
-  let vs='';if(S.rival){const d=t-S.rival.t;vs=d<0?` · ganas al rival por ${fmt(-d)}`:d>0?` · el rival te gana por ${fmt(d)}`:' · empate con el rival'}
   let extra='';
   if(S.counts){recordDaily({t,h:S.hearts,ok:true});if(backend)extra=' · registrado en la clasificación'}
-  showOverlay('¡Miau! Resuelto',`${S.day?'Del día '+niceDay(S.day)+' · ':''}${fmt(t)} · ${hearts(S.hearts)}${rec?' · nuevo récord':''}${vs}${extra}`,true);
+  showOverlay('¡Miau! Resuelto',`${S.day?'Del día '+niceDay(S.day)+' · ':''}${fmt(t)} · ${hearts(S.hearts)}${rec?' · nuevo récord':''}${extra}`,true);
+  drawCompare(t,S.hearts,false);
 }
 function lose(){
   pause();S.over=true;drawTimer();
   if(S.counts)recordDaily({t:S.elapsed,h:0,ok:false});
   S.sol.forEach((c,r)=>{if(S.cell[r][c]!==2)S.cell[r][c]=2});drawCells();
-  setTimeout(()=>showOverlay('Sin vidas','Aquí tienes dónde dormían los gatos.'),900);
+  setTimeout(()=>{showOverlay('Sin vidas','Aquí tienes dónde dormían los gatos.');drawCompare(S.elapsed,0,true)},900);
 }
-function showOverlay(t,p,win){$('ovTitle').textContent=t;$('ovText').textContent=p;$('shareBtn').hidden=!win;$('shareTxt').hidden=true;$('overlay').hidden=false}
+function showOverlay(t,p,win){$('ovTitle').textContent=t;$('ovText').textContent=p;$('shareBtn').hidden=!win;$('shareTxt').hidden=true;$('cmp').hidden=true;$('cmpRes').hidden=true;$('overlay').hidden=false}
 function shareText(){
   const sec=Math.floor(S.elapsed/1000);
   const head=S.day?`🐱 Meowdoku del día ${niceDay(S.day)} · ${S.n}×${S.n}`:`🐱 Meowdoku ${S.n}×${S.n} · ${S.id}`;
-  return `${head}\n⏱ ${fmt(S.elapsed)}  ${hearts(S.hearts)}\n¿Me superas? ${BASE}#${S.id}-${sec}-${S.hearts}`;
+  const nk=cleanNick(getNick());
+  let vs='';
+  if(S.rival){const a=Math.floor(S.elapsed/1000)*1000+(3-S.hearts)*PENALTY,b=S.rival.t+(3-S.rival.h)*PENALTY;vs=a<b?`\n🏆 Le gano a ${rivalName()} por ${fmt(b-a)}`:a>b?`\n😿 ${rivalName()} me gana por ${fmt(a-b)}`:`\n🤝 Empate con ${rivalName()}`}
+  return `${head}\n⏱ ${fmt(S.elapsed)}  ${hearts(S.hearts)}${vs}\n¿Me superas? ${BASE}#${S.id}-${sec}-${S.hearts}${nk?'-'+nk:''}`;
 }
 $('shareBtn').onclick=()=>{const t=shareText();
   const show=msg=>{$('shareTxt').textContent=t;$('shareTxt').hidden=false;try{const r=document.createRange();r.selectNodeContents($('shareTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){};if(msg)flash(msg)};
@@ -801,10 +815,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden)
 $('undo').onclick=undo;$('restart').onclick=restart;
 $('newg').onclick=()=>newGame(S.n);
 $('ovBtn').onclick=()=>newGame(S.n);
-$('loadf').addEventListener('submit',e=>{e.preventDefault();if(loadId($('idin').value)){$('idin').value='';$('idin').blur()}});
-$('copy').onclick=()=>{const t=S.id;const ok=()=>flash('ID copiado: '+t+'. Pásaselo a quien quieras.');
-  try{navigator.clipboard.writeText(t).then(ok,()=>{selId();flash('Mantén pulsado el ID para copiarlo.')})}catch(e){selId();flash('Mantén pulsado el ID para copiarlo.')}};
-function selId(){try{const r=document.createRange();r.selectNodeContents($('gid'));const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.id)loadId(h)});
 
 function boot(d){
