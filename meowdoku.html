@@ -217,7 +217,7 @@ ol.tl li.dnf .pp{color:var(--muted)}
       <button class="chip free" data-n="9">9×9</button>
     </div>
     <span class="spacer"></span>
-    <span class="small" id="best"></span><span class="small">v11</span>
+    <span class="small" id="best"></span><span class="small">v12</span>
   </div>
 
   <p class="small" id="idmsg" hidden></p>
@@ -417,8 +417,11 @@ function resume(){if(S&&S.started&&!S.over&&!S.runAt&&!document.hidden)S.runAt=D
 function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function drawTimer(){if(!S)return;$('timer').textContent=fmt(cur());$('timer').classList.toggle('paused',!S.runAt&&!S.over)}
 setInterval(drawTimer,500);
-document.addEventListener('visibilitychange',()=>{document.hidden?pause():resume()});
-window.addEventListener('pagehide',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();saveGame()}else resume()});
+window.addEventListener('pagehide',()=>{pause();saveGame()});
+/* partida en curso guardada en el móvil: si el navegador recarga la pestaña, se recupera tal cual */
+function saveGame(){if(!S)return;try{localStorage.setItem('meowdoku-save',JSON.stringify({...S,elapsed:cur(),runAt:0,hist:S.hist.slice(-40)}))}catch(e){}}
+function loadSaved(){try{const x=JSON.parse(localStorage.getItem('meowdoku-save')||'null');return x&&x.id&&x.sol&&x.g&&('started' in x)&&!x.over?x:null}catch(e){return null}}
 
 /* ---------- almacenamiento local ---------- */
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -452,6 +455,7 @@ function restart(){
 }
 function drawStart(){
   const ov=$('startOv');
+  $('modeLbl').textContent=S.day?`Del día · ${S.n}×${S.n}`:`Libre · ${S.n}×${S.n}`;
   if(S.started){ov.hidden=true;return}
   ov.hidden=false;
   const isToday=S.day&&S.day===today();
@@ -472,7 +476,7 @@ function start(){
   S.started=true;
   S.counts=!!(S.day&&S.day===today()&&!localDaily(S.day,S.n)&&!myDaily());
   if(S.counts)lsSet(dailyKey(S.day,S.n),JSON.stringify({pending:true}));
-  $('startOv').hidden=true;resume();
+  $('startOv').hidden=true;resume();saveGame();
 }
 function showId(){
   
@@ -526,6 +530,7 @@ function drawHearts(){
 }
 function cellEl(r,c){return $(`c${r}-${c}`)}
 function drawCells(){
+  setTimeout(saveGame,0);
   const{n,cell}=S;
   for(let r=0;r<n;r++)for(let c=0;c<n;c++){
     const el=cellEl(r,c),v=cell[r][c];
@@ -585,7 +590,7 @@ function lose(){
   S.sol.forEach((c,r)=>{if(S.cell[r][c]!==2)S.cell[r][c]=2});drawCells();
   setTimeout(()=>{showOverlay('Sin vidas','Aquí tienes dónde dormían los gatos.');drawCompare(S.elapsed,0,true)},900);
 }
-function showOverlay(t,p,win){setTimeout(renderLb,0);$('ovTitle').textContent=t;$('ovText').textContent=p;$('shareBtn').hidden=!win;$('shareTxt').hidden=true;$('cmp').hidden=true;$('cmpRes').hidden=true;$('overlay').hidden=false}
+function showOverlay(t,p,win){saveGame();setTimeout(renderLb,0);$('ovTitle').textContent=t;$('ovText').textContent=p;$('shareBtn').hidden=!win;$('shareTxt').hidden=true;$('cmp').hidden=true;$('cmpRes').hidden=true;$('overlay').hidden=false}
 function shareText(){
   const sec=Math.floor(S.elapsed/1000);
   const head=S.day?`🐱 Meowdoku del día ${niceDay(S.day)} · ${S.n}×${S.n}`:`🐱 Meowdoku ${S.n}×${S.n} · ${S.id}`;
@@ -854,8 +859,13 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h
 function boot(d){
   if(d&&d.S&&d.S.id&&'started' in d.S){S=d.S;if(S.runAt)S.runAt=document.hidden?0:Date.now();render();showId();drawRival();drawStart();drawChips();}
   else{
-    const p=parseId(location.hash);
-    if(p){newGame(p.n,p.code);S.rival=p.rival;drawRival()}else playDaily(7);
+    const p=parseId(location.hash),saved=loadSaved();
+    if(saved&&(!p||saved.id===p.n+'-'+p.code)){
+      S=saved;S.runAt=0;
+      if(S.day&&S.day<addDays(today(),-1))S.counts=false;
+      render();showId();drawRival();drawStart();drawChips();
+      if(S.started){resume();flash(`Partida recuperada en ${fmt(S.elapsed)}.`)}
+    }else if(p){newGame(p.n,p.code);S.rival=p.rival;drawRival()}else playDaily(7);
   }
   initDb();
 }
