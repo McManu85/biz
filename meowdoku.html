@@ -217,7 +217,7 @@ ol.tl li.dnf .pp{color:var(--muted)}
       <button class="chip free" data-n="9">9×9</button>
     </div>
     <span class="spacer"></span>
-    <span class="small" id="best"></span><span class="small">v12</span>
+    <span class="small" id="best"></span><span class="small">v13</span>
   </div>
 
   <p class="small" id="idmsg" hidden></p>
@@ -462,19 +462,26 @@ function drawStart(){
   $('stTitle').textContent=S.day?`Meowdoku del día · ${niceDay(S.day)} · ${S.n}×${S.n}`:`Meowdoku ${S.n}×${S.n}`;
   let t='El tiempo empieza al pulsar y se para si sales de la pantalla.';
   if(isToday){
-    const done=localDaily(S.day,S.n)||myDaily();
+    const done=dailyUsed();
     t=done?'Ya jugaste el de hoy: esta partida no cuenta para la clasificación.':'Primer intento: cuenta para la clasificación. Si reinicias en los primeros 10 s, no se gasta.';
   }else if(S.day){t='Tablero de un día pasado: no cuenta para la clasificación.'}
   $('stText').textContent=t;
   $('modeLbl').textContent=S.day?`Del día · ${S.n}×${S.n}`:`Libre · ${S.n}×${S.n}`;
-  const needNick=backend==='sb'&&isToday&&!(localDaily(S.day,S.n)||myDaily());
+  const needNick=backend==='sb'&&isToday&&!dailyUsed();
   $('nickRow').hidden=!needNick;if(needNick)$('nick').value=getNick();
+}
+/* ¿intento del día gastado? Con clasificación cargada manda la base de datos para los resultados terminados;
+   un intento abandonado a medias (pendiente) sigue gastado aunque no esté en la base de datos. */
+function dailyUsed(){
+  const loc=localDaily(S.day,S.n);
+  if(backend==='sb'&&dbState==='on'&&lbFor===lbKey())return !!(myDaily()||(loc&&loc.pending));
+  return !!(loc||myDaily());
 }
 function start(){
   if(S.started)return;
   if(!$('nickRow').hidden){const v=$('nick').value.trim().slice(0,20);if(!v){$('nick').focus();flash('Pon un apodo para la clasificación.',true);return}lsSet('meowdoku-nick',v)}
   S.started=true;
-  S.counts=!!(S.day&&S.day===today()&&!localDaily(S.day,S.n)&&!myDaily());
+  S.counts=!!(S.day&&S.day===today()&&!dailyUsed());
   if(S.counts)lsSet(dailyKey(S.day,S.n),JSON.stringify({pending:true}));
   $('startOv').hidden=true;resume();saveGame();
 }
