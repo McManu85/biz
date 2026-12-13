@@ -110,7 +110,10 @@ header .rankbtn{padding:6px 12px}
 .champ b{font-family:var(--f-display);font-size:1.2rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .champ small{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .playbar{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:1.1rem;margin-bottom:-4px}
-.playbar .mode{flex:1;text-align:center;font-size:.85rem;color:var(--muted);font-weight:600}
+.playbar .mode{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-size:.85rem;color:var(--muted);font-weight:600}
+.sharebd{display:inline-grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
+.sharebd svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sharebd:hover,.sharebd:focus-visible{color:var(--accent);background:color-mix(in srgb,var(--line) 10%,transparent);outline:none}
 .playbar .timer{color:var(--ink);font-size:1.25rem}
 body.noscroll{overflow:hidden}
 .panel{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -217,7 +220,7 @@ ol.tl li.dnf .pp{color:var(--muted)}
       <button class="chip free" data-n="9">9×9</button>
     </div>
     <span class="spacer"></span>
-    <span class="small" id="best"></span><span class="small">v13</span>
+    <span class="small" id="best"></span><span class="small">v14</span>
   </div>
 
   <p class="small" id="idmsg" hidden></p>
@@ -225,7 +228,7 @@ ol.tl li.dnf .pp{color:var(--muted)}
 
   <div class="playbar">
     <div class="hearts" id="hearts" aria-label="Vidas"></div>
-    <span class="mode" id="modeLbl"></span>
+    <span class="mode"><span id="modeLbl"></span><button class="sharebd" id="shareBoard" type="button" aria-label="Compartir este tablero" title="Compartir este tablero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span>
     <div class="timer" id="timer">0:00</div>
   </div>
   <div class="boardbox">
@@ -854,6 +857,10 @@ boardEl.addEventListener('keydown',e=>{
 document.querySelectorAll('.chip.free').forEach(ch=>ch.onclick=()=>newGame(+ch.dataset.n));
 document.querySelectorAll('.chip.day').forEach(ch=>ch.onclick=()=>playDaily(+ch.dataset.d));
 $('startBtn').onclick=start;
+$('shareBoard').onclick=()=>{
+  const t=`🐱 Juega este Meowdoku ${S.day?'del día '+niceDay(S.day)+' · ':''}${S.n}×${S.n}\n${BASE}#${S.id}`;
+  const copy=()=>{try{navigator.clipboard.writeText(t).then(()=>flash('Enlace del tablero copiado.'),()=>flash('No se pudo copiar el enlace.',true))}catch(e){flash('No se pudo copiar el enlace.',true)}};
+  if(navigator.share){navigator.share({text:t}).catch(err=>{if(!err||err.name!=='AbortError')copy()})}else copy()};
 $('openRank').onclick=()=>openPanel();
 $('pClose').onclick=closePanel;
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel();if(tab==='me'&&!myRows)loadMine()});
