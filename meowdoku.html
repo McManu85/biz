@@ -220,7 +220,7 @@ ol.tl li.dnf .pp{color:var(--muted)}
       <button class="chip free" data-n="9">9×9</button>
     </div>
     <span class="spacer"></span>
-    <span class="small" id="best"></span><span class="small">v14</span>
+    <span class="small" id="best"></span><span class="small">v15</span>
   </div>
 
   <p class="small" id="idmsg" hidden></p>
@@ -283,11 +283,11 @@ ol.tl li.dnf .pp{color:var(--muted)}
         <button type="button" data-tab="me">Tú</button>
       </div>
       <div id="pBody"></div>
-      <p class="small rulesp">Temporada de lunes a domingo con los Meowdokus del día. Puntos por tablero: 1º 10 · 2º 7 · 3º 5 · 4º 4 · 5º 3 · resto que lo resuelve 2 · sin vidas 0. Cada vida perdida suma 1 min al tiempo. Empate: más victorias y después menos tiempo total.</p>
+      <p class="small rulesp">Temporada de lunes a domingo con los Meowdokus del día. Puesto en cada tablero por tiempo: 1º 10 · 2º 7 · 3º 5 · 4º 4 · 5º 3 · resto 2. Se resta 2 por cada gato erróneo y 1 por cada 2 minutos completos. Si lo resuelves, mínimo 1; sin vidas, 0. Empate: más victorias y después menos tiempo total.</p>
     </div>
   </div>
 
-  <p class="rules"><b>Reglas:</b> un gato por fila, por columna y por habitación de color. Los gatos nunca se tocan, tampoco en diagonal. Cada gato mal colocado cuesta una vida; con tres fallos, la partida termina. El tiempo corre solo con la pantalla activa. En el del día cuenta el primer intento (si reinicias en los primeros 10 s, no se gasta) y cada vida perdida suma 1 minuto.</p>
+  <p class="rules"><b>Reglas:</b> un gato por fila, por columna y por habitación de color. Los gatos nunca se tocan, tampoco en diagonal. Cada gato mal colocado cuesta una vida; con tres fallos, la partida termina. El tiempo corre solo con la pantalla activa. En el del día cuenta el primer intento (si reinicias en los primeros 10 s, no se gasta). Puntos: 10/7/5/4/3/2 según puesto, −2 por gato erróneo y −1 por cada 2 minutos; mínimo 1 si lo resuelves.</p>
 </div>
 
 <script>
@@ -495,15 +495,23 @@ function showId(){
 function flash(msg,err){const m=$('idmsg');m.textContent=msg;m.classList.toggle('err',!!err);m.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>m.hidden=true,3500)}
 function loadId(v){const p=parseId(v);if(!p)return false;newGame(p.n,p.code);S.rival=p.rival;drawRival();return true}
 function rivalName(){return S.rival&&S.rival.name||'tu rival'}
-function drawRival(){const el=$('rival');if(S.rival){const pen=(3-S.rival.h)*PENALTY;el.textContent=`🏁 Reto de ${rivalName()}: ${fmt(S.rival.t)} ${hearts(S.rival.h)}`+(pen?` → cuenta ${fmt(S.rival.t+pen)}`:'')+'. ¡Supéralo!';el.hidden=false}else el.hidden=true}
+function drawRival(){const el=$('rival');if(S.rival){el.textContent=`🏁 Reto de ${rivalName()}: ${fmt(S.rival.t)} ${hearts(S.rival.h)}. ¡Supéralo!`;el.hidden=false}else el.hidden=true}
+/* cara a cara con las mismas normas que la clasificación: puesto por tiempo, −2 por error, −1 por cada 2 min */
+function duel(me,them){
+  const a={...me},b={...them,ok:true};
+  const aFirst=a.ok&&a.t<=b.t;
+  a.pts=a.ok?boardPts(aFirst?0:1,a):0;b.pts=boardPts(aFirst?1:0,b);
+  return{a,b,diff:a.pts-b.pts};
+}
 function drawCompare(t,h,lost){
   const box=$('cmp'),res=$('cmpRes');
   if(!S.rival){box.hidden=true;res.hidden=true;return}
   t=Math.floor(t/1000)*1000; // el enlace guarda segundos enteros: misma precisión para los dos
-  const mine=lost?Infinity:t+(3-h)*PENALTY,theirs=S.rival.t+(3-S.rival.h)*PENALTY;
-  const side=(who,time,hh,win,dnf)=>{const d=el('div','cside'+(win?' win':''));d.append(el('span',null,who),el('b',null,dnf?'—':fmt(time+(3-hh)*PENALTY)),el('small',null,dnf?'sin vidas':`${fmt(time)} ${hearts(hh)}`));return d};
-  box.innerHTML='';box.append(side('Tú',t,h,mine<theirs,lost),el('span','vs','VS'),side(rivalName(),S.rival.t,S.rival.h,theirs<mine,false));box.hidden=false;
-  res.textContent=lost?`Gana ${rivalName()}`:mine<theirs?`¡Ganas por ${fmt(theirs-mine)}!`:mine>theirs?`${rivalName()} gana por ${fmt(mine-theirs)}`:'Empate exacto';
+  const{a,b,diff}=duel({t,h,ok:!lost},S.rival);
+  const win=diff>0||(diff===0&&a.ok&&a.t<b.t),loseR=diff<0||(diff===0&&(!a.ok||a.t>b.t));
+  const side=(who,e,w)=>{const d=el('div','cside'+(w?' win':''));d.append(el('span',null,who),el('b',null,`${e.pts} pts`),el('small',null,e.ok?`${fmt(e.t)} ${hearts(e.h)}`:'sin vidas'));return d};
+  box.innerHTML='';box.append(side('Tú',a,win),el('span','vs','VS'),side(rivalName(),b,loseR));box.hidden=false;
+  res.textContent=win?(diff?`¡Ganas por ${diff} ${diff===1?'punto':'puntos'}!`:`¡Ganas por tiempo (${fmt(b.t-a.t)})!`):loseR?(diff?`${rivalName()} gana por ${-diff} ${diff===-1?'punto':'puntos'}`:`${rivalName()} gana por tiempo`):'Empate exacto';
   res.hidden=false;
 }
 function drawChips(){
@@ -606,7 +614,7 @@ function shareText(){
   const head=S.day?`🐱 Meowdoku del día ${niceDay(S.day)} · ${S.n}×${S.n}`:`🐱 Meowdoku ${S.n}×${S.n} · ${S.id}`;
   const nk=cleanNick(getNick());
   let vs='';
-  if(S.rival){const a=Math.floor(S.elapsed/1000)*1000+(3-S.hearts)*PENALTY,b=S.rival.t+(3-S.rival.h)*PENALTY;vs=a<b?`\n🏆 Le gano a ${rivalName()} por ${fmt(b-a)}`:a>b?`\n😿 ${rivalName()} me gana por ${fmt(a-b)}`:`\n🤝 Empate con ${rivalName()}`}
+  if(S.rival){const{a,b,diff}=duel({t:Math.floor(S.elapsed/1000)*1000,h:S.hearts,ok:true},S.rival);const w=diff>0||(diff===0&&a.t<b.t),l=diff<0||(diff===0&&a.t>b.t);vs=w?`\n🏆 Le gano a ${rivalName()}: ${a.pts} a ${b.pts} pts`:l?`\n😿 ${rivalName()} me gana: ${b.pts} a ${a.pts} pts`:`\n🤝 Empate con ${rivalName()}`}
   return `${head}\n⏱ ${fmt(S.elapsed)}  ${hearts(S.hearts)}${vs}\n¿Me superas? ${BASE}#${S.id}-${sec}-${S.hearts}${nk?'-'+nk:''}`;
 }
 $('shareBtn').onclick=()=>{const t=shareText();
@@ -618,14 +626,18 @@ $('shareBtn').onclick=()=>{const t=shareText();
 const SB_URL='https://xyptuyngzkpwrwhhykbp.supabase.co';
 const SB_KEY='sb_publishable_A2fpNq--Vc8CcNG98r7b6A_PLM1k6Sz';
 const USE_SB=/github\.io$/.test(location.hostname)||/[?&]sb=1/.test(location.search);
-const PTS=[10,7,5,4,3],PTS_REST=2;
+const PTS=[10,7,5,4,3],PTS_REST=2,ERR_PTS=2,TIME_STEP=120000;
+function basePts(i){return i<PTS.length?PTS[i]:PTS_REST}
+function penalty(e){return ERR_PTS*(3-e.h)+Math.floor(e.t/TIME_STEP)}
+function boardPts(i,e){return e.ok?Math.max(1,basePts(i)-penalty(e)):0}
+function penTxt(e){const a=[],er=3-e.h,tp=Math.floor(e.t/TIME_STEP);if(er)a.push(`−${ERR_PTS*er} ${er===1?'error':'errores'}`);if(tp)a.push(`−${tp} tiempo`);return a.join(' · ')}
 let backend=null,dbState='off',lbEntries=[],lbFor='',myId=null,pollT=null;
 let weekRows=[],weekLoaded=false,myRows=null,tab='week';
 function getNick(){return (lsGet('meowdoku-nick')||'').trim()}
 function deviceId(){let id=lsGet('meowdoku-player');if(!id){id=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));lsSet('meowdoku-player',id)}return id}
 function myDaily(){if(!S||!S.day||!myId||lbFor!==S.day+'_'+S.n)return null;return lbEntries.find(e=>e.id===myId)||null}
 function lbKey(){return S&&S.day?S.day+'_'+S.n:''}
-function adj(e){return e.t+(3-e.h)*PENALTY}
+function adj(e){return e.t}
 function addDays(d,k){const[y,m,dd]=d.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,dd+k));return x.toISOString().slice(0,10)}
 function monday(d){const[y,m,dd]=d.split('-').map(Number);const dow=new Date(Date.UTC(y,m-1,dd)).getUTCDay();return addDays(d,-((dow+6)%7))}
 function rangeTxt(a,b){return `${niceDay(a)} – ${niceDay(b)}`}
@@ -669,7 +681,7 @@ function fillList(list,ent){
     if(e.ok){pos++;if(pos===1)li.classList.add('p1')}else li.classList.add('dnf');
     if(e.id===myId)li.classList.add('me');
     const T=el('span','tm');
-    if(e.ok){const pen=(3-e.h)*PENALTY;T.textContent=fmt(adj(e));if(pen)T.appendChild(el('small',null,`${fmt(e.t)} + ${pen/60000} min`))}
+    if(e.ok){T.textContent=fmt(e.t);const pt=boardPts(pos-1,e),pn=penTxt(e);T.appendChild(el('small',null,`+${pt} pts`+(pn?` (${pn})`:'')))}
     else T.textContent='sin vidas';
     li.append(el('span','pos',e.ok?pos:'–'),el('span','who',e.name||'Jugador'),el('span','hs',e.ok?hearts(e.h):''),T);
     list.appendChild(li);
@@ -711,7 +723,7 @@ function standings(from,to){
   for(const[k,list]of Object.entries(boards)){
     rankRows(list).forEach((e,i)=>{
       if(!e.ok)return;
-      const p=P[e.id];p.solved++;p.time+=adj(e);p.pts+=i<PTS.length?PTS[i]:PTS_REST;
+      const p=P[e.id];p.solved++;p.time+=e.t;p.pts+=boardPts(i,e);
       if(i===0){p.wins++;winners[k]=e}
     });
   }
@@ -764,9 +776,9 @@ function weekTable(from,to,body,live){
       const ol=el('ol','tl');
       rankRows(list).forEach((e,j)=>{
         const li=el('li');if(e.id===myId)li.classList.add('me');if(!e.ok)li.classList.add('dnf');
-        const pts=e.ok?(j<PTS.length?PTS[j]:PTS_REST):0;
+        const pts=boardPts(j,e);
         const tm=el('span','tm');
-        if(e.ok){tm.textContent=fmt(adj(e));const pen=(3-e.h)*PENALTY;tm.append(el('small',null,pen?`${fmt(e.t)} + ${pen/60000} min`:'sin penalización'))}else tm.textContent='sin vidas';
+        if(e.ok){tm.textContent=fmt(e.t);tm.append(el('small',null,e.ok?`${basePts(j)} ${penTxt(e)}`.trim():''))}else tm.textContent='sin vidas';
         li.append(el('span','pos',e.ok?j+1:'–'),el('span','who',e.name||'Jugador'),el('span','hs',e.ok?hearts(e.h):''),tm,el('span','pp',`+${pts}`));
         ol.append(li);
       });
